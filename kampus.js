@@ -203,7 +203,7 @@ var LECT={"k1|Введение в дизайн: от замысла к комм�
 var STORE='ucd-design-progress-v3';
 var prog={}; try{prog=JSON.parse(localStorage.getItem(STORE))||{};}catch(e){}
 /* ===== ВХОД: ссылка на Google-скрипт. Пусто — кампус открыт без входа ===== */
-var API='';
+var API='https://script.google.com/macros/s/AKfycbyZ3YjBNaP_BGUpFhA0FK-uo6ts2Daaf1JB2ZA2CpClph3NJas_8SL1NUBlKbXryMO5SQ/exec';
 var AUTH=null; try{AUTH=JSON.parse(localStorage.getItem('ucd-auth'))||null;}catch(e){}
 var saveT=null;
 function save(){ try{localStorage.setItem(STORE,JSON.stringify(prog));}catch(e){}
