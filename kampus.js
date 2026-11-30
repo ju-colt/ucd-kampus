@@ -124,7 +124,7 @@ lect:['ДЗ кафедры']}
 {id:'k5', name:'Кафедра допечатной подготовки', short:['Допечатная','подготовка'], bld:'press',
 lead:'Чтобы макет вышел из типографии таким, каким вы его задумали: печать, цвет, послепечатка и типовые ошибки.',
 steps:[
-{t:'Постановка задачи', task:'Тест по разделу', type:'auto', btn:'Пройти тест', url:'',
+{t:'Постановка задачи', task:'Тест по разделу', type:'auto', btn:'Пройти тест', url:'', tool:'quiz:k5-1',
 lect:['Что такое допечатная подготовка','Способы печати','Брак в печати: кто отвечает']},
 {t:'Технологии печати', task:'Тест по разделу', type:'auto', btn:'Пройти тест', url:'',
 lect:['Высокая печать','Плоская печать','Глубокая печать и тампография','Трафаретная печать','Цифровая печать']},
@@ -290,6 +290,10 @@ var img=facCache[f.url]||new Image(); facCache[f.url]=img;
 img.onload=function(){ if(IMG.fac[DATA[curDep].id]===f) paint(img); };
 if(!img.src) img.src=f.url;
 }
+var TOOLS_URL='https://ju-colt.github.io/ucd-kampus/tools.js', toolsWait=null;
+function loadTools(cb){ if(window.UCDT){cb();return;} if(toolsWait){toolsWait.push(cb);return;} toolsWait=[cb];
+  var sc=document.createElement('script'); sc.src=TOOLS_URL+'?v='+Math.floor(Date.now()/36e5);
+  sc.onload=sc.onerror=function(){ var w=toolsWait; toolsWait=null; w.forEach(function(f){f();}); }; document.head.appendChild(sc); }
 function openDep(i){curDep=i; drawDep(); show('dep'); var n=DATA[i+1]; if(n){var f2=IMG.fac[n.id]; if(f2.url&&!facCache[f2.url]){var im=new Image(); im.src=f2.url; facCache[f2.url]=im;}}}
 function drawDep(){
 var i=curDep, d=DATA[i], f=IMG.fac[d.id];
@@ -301,7 +305,7 @@ $('[data-dep-lead]').textContent=d.lead;
 $('[data-steps]').innerHTML=d.steps.map(function(s,j){
 var done=!!prog[key(d,j)];
 var badges=s.type.indexOf('rector')>-1?'<span class="k-badge k-badge--r">Проверяет ректор</span>':'';
-var own=/conceptual-university\.tilda\.ws|ju-colt\.github\.io/.test(s.url||'');var btn=s.url?'<a class="k-btn" href="'+esc(s.url)+'"'+(own?' data-own':' target="_blank" rel="noopener"')+'>'+esc(s.btn)+'</a>':'<span class="k-btn" aria-disabled="true" title="Скоро откроется">'+esc(s.btn)+'</span>';
+var own=/conceptual-university\.tilda\.ws|ju-colt\.github\.io/.test(s.url||'');var btn=s.tool?'<button class="k-btn" type="button" data-tool="'+j+'">'+esc(s.btn)+'</button>':s.url?'<a class="k-btn" href="'+esc(s.url)+'"'+(own?' data-own':' target="_blank" rel="noopener"')+'>'+esc(s.btn)+'</a>':'<span class="k-btn" aria-disabled="true" title="Скоро откроется">'+esc(s.btn)+'</span>';
 return '<li class="k-step'+(done?' done':'')+(s.final?' final':'')+'"><button class="k-check" type="button" data-c="'+j+'" data-n="'+(j+1)+'" aria-label="Отметить"></button>'+
 '<div class="k-step-b"><div class="k-step-t">'+esc(s.t)+'</div><div class="k-step-task">'+esc(s.task)+'</div>'+(badges?'<div class="k-badges">'+badges+'</div>':'')+
 '<div class="k-acts">'+btn+'<button class="k-done'+(done?' on':'')+'" type="button" data-c="'+j+'">'+(done?'✓ Выполнено':'Отметить выполненным')+'</button><button class="k-lect-t" type="button" data-lt="'+j+'">Лекции ('+s.lect.length+')</button></div>'+
@@ -309,6 +313,10 @@ return '<li class="k-step'+(done?' done':'')+(s.final?' final':'')+'"><button cl
 }).join('');
 $$('[data-c]').forEach(function(b){b.onclick=function(){var k=key(d,+b.getAttribute('data-c')); if(prog[k])delete prog[k]; else prog[k]=1; save(); drawDep();};});
 $$('[data-lt]').forEach(function(b){b.onclick=function(){var l=$('[data-lc="'+b.getAttribute('data-lt')+'"]'); l.hidden=!l.hidden;};});
+$$('[data-tool]').forEach(function(b){b.onclick=function(){var j=+b.getAttribute('data-tool'), s=d.steps[j]; b.classList.add('is-loading');
+  loadTools(function(){ b.classList.remove('is-loading'); if(!window.UCDT) return;
+    window.UCDT.open(s.tool,{root:$('#ucd-k')||document.getElementById('ucd-k'), kicker:'Кафедра '+(i+1)+' · '+d.short.join(' '), title:s.t,
+      onPass:function(){ prog[key(d,j)]=1; save(); }, onClose:function(){ drawDep(); }}); });};});
 var n=depDone(d); $('[data-dep-bar]').style.width=(n/d.steps.length*100)+'%'; $('[data-dep-txt]').textContent=n+' из '+d.steps.length;
 var nav=(i>0?'<button class="k-btn k-btn--ghost" type="button" data-nv="'+(i-1)+'">'+ARL+esc(DATA[i-1].short.join(' '))+'</button>':'<span></span>')+
 (i<DATA.length-1?'<button class="k-btn" type="button" data-nv="'+(i+1)+'">Следующая кафедра: '+esc(DATA[i+1].short.join(' '))+ARR+'</button>':'<button class="k-btn" type="button" data-go2>К воротам выпуска'+ARR+'</button>');
