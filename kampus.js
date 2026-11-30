@@ -126,11 +126,11 @@ lead:'Чтобы макет вышел из типографии таким, к�
 steps:[
 {t:'Постановка задачи', task:'Тест по разделу', type:'auto', btn:'Пройти тест', url:'', tool:'quiz:k5-1',
 lect:['Что такое допечатная подготовка','Способы печати','Брак в печати: кто отвечает']},
-{t:'Технологии печати', task:'Тест по разделу', type:'auto', btn:'Пройти тест', url:'',
+{t:'Технологии печати', task:'Тест по разделу', type:'auto', btn:'Пройти тест', url:'', tool:'quiz:k5-2',
 lect:['Высокая печать','Плоская печать','Глубокая печать и тампография','Трафаретная печать','Цифровая печать']},
-{t:'Цвет в полиграфии', task:'Тест по разделу', type:'auto', btn:'Пройти тест', url:'',
+{t:'Цвет в полиграфии', task:'Тест по разделу', type:'auto', btn:'Пройти тест', url:'', tool:'quiz:k5-3',
 lect:['RGB, CMYK и растр','Заказные цвета','Профили цвета','Печать по цвету','Памятные цвета']},
-{t:'Послепечатные процессы', task:'Тест по разделу', type:'auto', btn:'Пройти тест', url:'',
+{t:'Послепечатные процессы', task:'Тест по разделу', type:'auto', btn:'Пройти тест', url:'', tool:'quiz:k5-4',
 lect:['Резка','Вырубка и фигурная резка','Тиснение','Лакировка и ламинация','Брошюровка','Биговка и фальцовка']},
 {t:'Типовые ситуации', task:'Загрузить PDF — система проверит вылеты, CMYK, разрешение, шрифты', type:'auto', btn:'Проверить макет', url:'',
 lect:['Сумма красок','Припуски под обрез','Разрешение в печати','Оверпринт и треппинг','Шрифты для печати','Форматы файлов и сдача в типографию','Подготовка под вырубку']},
@@ -315,7 +315,7 @@ $$('[data-c]').forEach(function(b){b.onclick=function(){var k=key(d,+b.getAttrib
 $$('[data-lt]').forEach(function(b){b.onclick=function(){var l=$('[data-lc="'+b.getAttribute('data-lt')+'"]'); l.hidden=!l.hidden;};});
 $$('[data-tool]').forEach(function(b){b.onclick=function(){var j=+b.getAttribute('data-tool'), s=d.steps[j]; b.classList.add('is-loading');
   loadTools(function(){ b.classList.remove('is-loading'); if(!window.UCDT) return;
-    window.UCDT.open(s.tool,{root:$('#ucd-k')||document.getElementById('ucd-k'), kicker:'Кафедра '+(i+1)+' · '+d.short.join(' '), title:s.t,
+    window.UCDT.open(s.tool,{root:$('#ucd-k')||document.getElementById('ucd-k'), kicker:'Кафедра '+(i+1)+' · '+d.short.join(' '), title:s.t, lect:function(n){return LECT[d.id+'|'+n];},
       onPass:function(){ prog[key(d,j)]=1; save(); }, onClose:function(){ drawDep(); }}); });};});
 var n=depDone(d); $('[data-dep-bar]').style.width=(n/d.steps.length*100)+'%'; $('[data-dep-txt]').textContent=n+' из '+d.steps.length;
 var nav=(i>0?'<button class="k-btn k-btn--ghost" type="button" data-nv="'+(i-1)+'">'+ARL+esc(DATA[i-1].short.join(' '))+'</button>':'<span></span>')+
