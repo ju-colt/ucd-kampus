@@ -403,6 +403,190 @@ var CHECK={
 
 /* ================= КОНСТРУКТОРЫ ================= */
 var FORM={
+'k1-1':{title:'Практика: разбор бренда',
+ lead:'Учимся наблюдать и считывать смыслы в айдентике вокруг. Возьмите три бренда, которые вам близки: лучше не гигантов, а локальные проекты — кафе, студии, магазины, небольшие онлайн-бренды.',
+ sections:[
+ {h:'Три бренда', l:'Практика анализа идентичности', hint:'По каждому бренду ответьте на четыре вопроса. Скриншоты логотипа, палитры и носителей добавьте в итоговый PDF или в домашнее задание: визуализируйте ответы, где это возможно.', fields:[
+  {k:'b',type:'rows',rowLabel:'Бренд',add:'бренд',minRows:3,maxRows:5,cols:[
+   {k:'n',label:'Бренд и ссылка',type:'text',req:1,ph:'Кофейня «Зерно», instagram.com/…'},
+   {k:'t',label:'Тип айдентики',type:'choice',req:1,opts:['Статичная','Динамичная']},
+   {k:'dyn',label:'Если динамичная: что меняется и от чего это зависит',type:'area',ph:'Цвет логотипа меняется по сезонам меню'},
+   {k:'el',label:'Элементы айдентики: логотип, шрифты, палитра, иконки, паттерны',type:'area',req:1,min:8},
+   {k:'tp',label:'Носители и точки контакта',type:'area',req:1,min:5,ph:'Соцсети, упаковка, интерьер, сайт, мерч, рассылки'},
+   {k:'em',label:'Восприятие: какие эмоции, ассоциации и ценности считываете',type:'area',req:1,min:8}]}
+ ]},
+ {h:'Что я заметила', opt:1, fields:[
+  {k:'sum',label:'Общее и разное у трёх брендов, что хочется взять в копилку',type:'area'}
+ ]}
+ ],
+ check:function(v,E,W,H){
+  (v.b||[]).forEach(function(r,i){ if(filled(r)&&r.t==='Динамичная'&&!String(r.dyn||'').trim()) E['b.'+i+'.dyn']='Айдентика динамичная — опишите, что именно меняется.'; });
+ }
+},
+
+'k1-6':{title:'Конструктор характера',
+ lead:'Роль бренда отвечает на вопрос «кто мы для аудитории», а tone of voice — «как мы говорим как этот кто-то». Без роли бренд кажется размытым, с ролью — узнаваемым, цельным и близким.',
+ sections:[
+ {h:'Роль бренда', l:'Роли бренда: как выбрать характер', hint:'Выберите одну ведущую роль, при желании — вторую. Не берите маску, которую неудобно нести: не стройте из бренда комика, если вам не близок юмор.', fields:[
+  {k:'proj',label:'Бренд',type:'text',req:1},
+  {k:'role',label:'Ведущая роль',type:'choice',req:1,opts:['Наставник','Защитник','Заботливый','Организатор','Исследователь','Лёгкий','Смелый реформатор','Эстет'],desc:{
+   'Наставник':'Помогает, обучает, направляет. Тон размеренный, без давления: «давайте разберёмся вместе». Визуал чистый, сдержанный, ясные шрифты.',
+   'Защитник':'Стоит на страже интересов клиента, бережёт и предупреждает. Тон твёрдый, с ясной позицией. Визуал контрастный, строгий, прямолинейные формы.',
+   'Заботливый':'Даёт ощущение «о тебе подумали». Тон спокойный, ободряющий. Визуал: закруглённые формы, тёплая палитра, светлая типографика.',
+   'Организатор':'Наводит порядок, превращает хаос в систему. Тон рациональный, краткий, по делу. Визуал: чёткие сетки, выравнивание, иконки.',
+   'Исследователь':'Ищет новые подходы: дозволенное не значит скучное. Тон дружеский, современный. Визуал: креативная типографика, смелые цвета.',
+   'Лёгкий':'Снимает тревожность, радует, делает сложное понятным. Тон светлый, с мягким юмором, но без легкомыслия. Визуал: светлая палитра, округлые формы, иллюстрации.',
+   'Смелый реформатор':'Идёт против шаблонов ради истины — с миссией, а не ради эпатажа. Тон уверенный, как манифест без крика. Визуал: чёткие линии, выразительные цвета.',
+   'Эстет':'Пробуждает внимание к красоте дозволенного. Тон поэтичный, замедленный, благородный. Визуал: пастель, детали, текстуры ткани, бумаги, стекла.'}},
+  {k:'role2',label:'Вторая роль',type:'choice',opts:['Наставник','Защитник','Заботливый','Организатор','Исследователь','Лёгкий','Смелый реформатор','Эстет']},
+  {k:'why',label:'Почему эта роль: что бренд делает для людей и на каком языке говорит аудитория',type:'area',req:1,min:12,help:'Аудитория хочет, чтобы её обняли? Направили? Защитили? Подтолкнули?'}
+ ]},
+ {h:'Бренд как человек', l:'Tone of Voice — как оживить бренд через речь', hint:'Представьте бренд человеком и ответьте на вопросы, как будто описываете знакомую.', fields:[
+  {k:'look',label:'Кто это: возраст, образ',type:'text',req:1,ph:'Взрослая наставница лет сорока, спокойная'},
+  {k:'wear',label:'Стиль и одежда',type:'text',ph:'Строгий костюм и хиджаб спокойного цвета'},
+  {k:'traits',label:'Черты характера',type:'text',req:1,ph:'Заботливая, принципиальная, с тихим юмором'},
+  {k:'habits',label:'Привычки и увлечения',type:'area',ph:'Рано встаёт, пишет планы, учит арабский, читает классику'},
+  {k:'vals',label:'Ценности',type:'text',req:1},
+  {k:'circle',label:'Круг общения',type:'text'},
+  {k:'talk',label:'Как разговаривает',type:'area',req:1,min:5,ph:'Спокойно, уверенно, по существу, без нажима'},
+  {k:'pos',label:'Кому подобен бренд в разговоре',type:'choice',req:1,opts:['Наставник','Подруга','Эксперт','Подчинённый'],desc:{'Наставник':'Учит, но не принижает. Старшая, опытная, направляющая.','Подруга':'Говорит на равных, с заботой, «свой человек».','Эксперт':'Требовательный профессионал, говорит по делу.','Подчинённый':'Скромный помощник-исполнитель. Используется редко.'}}
+ ]},
+ {h:'Стиль речи', l:'Tone of Voice — как оживить бренд через речь', fields:[
+  {k:'addr',label:'Обращение',type:'choice',req:1,opts:['На «ты»','На «вы»']},
+  {k:'hello',label:'Как здоровается',type:'text',req:1,ph:'Ассаляму алейкум, сёстры'},
+  {k:'emoji',label:'Эмодзи',type:'choice',req:1,opts:['Без эмодзи','Умеренно','Активно']},
+  {k:'slang',label:'Сленг и англицизмы',type:'choice',req:1,opts:['Избегаем','Умеренно','Свободно']},
+  {k:'form',label:'Форма текста',type:'choice',req:1,opts:['Короткие абзацы и списки','Развёрнутые тексты']},
+  {k:'gloss',label:'Глоссарий: свои слова и фразы бренда',type:'area',req:1,min:3,ph:'Каждое с новой строки'},
+  {k:'taboo',label:'Табу-лист: что бренд никогда не скажет',type:'area',req:1,min:3,ph:'Каждое с новой строки'}
+ ]},
+ {h:'Как бренд звучит', l:'Tone of Voice — как оживить бренд через речь', hint:'Напишите тексты голосом бренда. Минимум три: приветствие, пост и ответ на жалобу.', fields:[
+  {k:'ex1',label:'Приветствие на сайте',type:'area',req:1,min:5},
+  {k:'ex2',label:'Подпись к посту в Instagram',type:'area',req:1,min:8},
+  {k:'ex3',label:'Подпись к посту в Telegram',type:'area'},
+  {k:'ex4',label:'Описание на упаковке',type:'area'},
+  {k:'ex5',label:'Ответ на жалобу клиента',type:'area',req:1,min:12}
+ ]}
+ ],
+ check:function(v,E,W,H){
+  var ex=['ex1','ex2','ex3','ex4','ex5'];
+  var tb=H.lines(v.taboo).map(function(t){return t.toLowerCase().replace(/[«»"“”.!?,]/g,'').trim();}).filter(function(t){return t.length>2;});
+  ex.forEach(function(k){ var s=String(v[k]||'').toLowerCase(); if(!s) return;
+    for(var i=0;i<tb.length;i++) if(s.indexOf(tb[i])>-1){ W[k]='Здесь есть слово из табу-листа: «'+tb[i]+'».'; return; }
+    if(v.addr==='На «вы»'&&/(^|[^а-яё])(ты|тебя|тебе|тобой|твой|твоя|твои|твоё)([^а-яё]|$)/.test(s)) W[k]='Выбрано обращение на «вы», а здесь «ты».';
+    if(v.addr==='На «ты»'&&/(^|[^а-яё])(вы|вас|вам|вами|ваш|ваша|ваши|ваше)([^а-яё]|$)/.test(s)) W[k]='Выбрано обращение на «ты», а здесь «вы».';
+    if(v.emoji==='Без эмодзи'&&/[\u{1F300}-\u{1FAFF}☀-➿]/u.test(v[k])) W[k]='Выбрано «без эмодзи», а в тексте они есть.'; });
+  if(v.role2&&v.role2===v.role) W['role2']='Вторая роль совпадает с первой.';
+ }
+},
+
+'k1-7':{title:'Конструктор брифа и CJM',
+ lead:'Бриф — диалог, ТЗ — договорённость, CJM — путь человека от первого касания до лояльности. Если пока нет заказчика, заполните бриф на свой или учебный бренд, как будто вы клиент.',
+ sections:[
+ {h:'Бриф', l:'Брифинг в брендинге и дизайне', hint:'Не ограничивайтесь сухими ответами: «Мы делаем свечи» — мало. «Свечи, вдохновлённые исламским наследием: ароматерапия и каллиграфия, атмосфера спокойствия и знания» — уже направление.', fields:[
+  {k:'proj',label:'Проект',type:'text',req:1},
+  {k:'about',label:'О компании: чем занимаетесь, продукт, уникальность подхода',type:'area',req:1,min:15},
+  {k:'goal',label:'Цель проекта: что хотите получить и что это даст бренду',type:'area',req:1,min:8},
+  {k:'ca',label:'Целевая аудитория: как живут, что ценят, чего боятся',type:'area',req:1,min:12},
+  {k:'comp',label:'Конкуренты, референсы и антиреференсы',type:'area',req:1,min:8},
+  {k:'mis',label:'Миссия и ценности',type:'area',req:1,min:8},
+  {k:'emo',label:'Эмоции и ощущения, которые должен вызывать бренд',type:'area',req:1,min:5},
+  {k:'tov',label:'Характер и тон общения',type:'area',req:1,min:5},
+  {k:'tech',label:'Технические детали: носители, сроки, что уже есть, бюджет',type:'area',req:1,min:8},
+  {k:'extra',label:'Пять вопросов именно для вашей ниши',type:'area',req:1,ph:'Каждый вопрос с новой строки'}
+ ]},
+ {h:'Техническое задание', l:'Техническое задание', hint:'ТЗ — результат брифинга: что именно делается, в каком объёме, в какие сроки и с какими ограничениями. Без воды, по делу.', fields:[
+  {k:'scope',label:'Что входит в работу',type:'area',req:1,min:5,ph:'Логотип (основной и мини-версия), шрифтовая пара, палитра, носители'},
+  {k:'outs',label:'Что не входит',type:'area',req:1,min:3,ph:'Сайт, промо-видео, копирайтинг'},
+  {k:'files',label:'Форматы файлов и носители',type:'text',req:1,ph:'AI, PDF, PNG, SVG; соцсети, сертификаты, упаковка'},
+  {k:'lim',label:'Ограничения: производственные, юридические, религиозные',type:'area',ph:'Без изображений лиц, без музыки'},
+  {k:'dead',label:'Этапы и сроки',type:'area',req:1,min:5},
+  {k:'rev',label:'Правки и согласование: сколько итераций, кто утверждает',type:'text',req:1},
+  {k:'money',label:'Стоимость и предоплата',type:'text'}
+ ]},
+ {h:'Путь клиента', l:'CJM — путь клиента', hint:'Для каждого этапа: что делает человек, чего хочет, что чувствует, где встречает бренд и где может «споткнуться». В последней колонке — идея для дизайна.', fields:[
+  {k:'cjm',type:'rows',rowLabel:'Этап',add:'этап',minRows:4,init:[{n:'Осведомлённость'},{n:'Изучение и выбор'},{n:'Решение'},{n:'Использование'},{n:'Продолжение пути'}],cols:[
+   {k:'n',label:'Этап',type:'text',req:1},
+   {k:'d',label:'Что делает человек',type:'area',req:1},
+   {k:'g',label:'Цель',type:'text',req:1},
+   {k:'e',label:'Эмоции',type:'text',req:1,ph:'Интерес, сомнения, надежда'},
+   {k:'t',label:'Точки контакта и носители бренда',type:'text',req:1},
+   {k:'p',label:'Трудности: где может споткнуться',type:'text'},
+   {k:'i',label:'Идея для дизайна',type:'area',req:1}]}
+ ]},
+ {h:'Вывод', fields:[
+  {k:'concl',label:'Что самое важное я узнала о проекте и что станет опорой для визуала',type:'area',req:1,min:15}
+ ]}
+ ],
+ check:function(v,E,W,H){ var n=H.lines(v.extra).length; if(String(v.extra||'').trim()&&n<5) E['extra']='Пока '+n+' '+plural(n,'вопрос','вопроса','вопросов')+'. Нужно пять, каждый с новой строки.'; }
+},
+
+'k1-9':{title:'Конструктор нейминга',
+ lead:'Название — смысловой и визуальный центр бренда. Сначала генерируем варианты разными подходами, потом прогоняем финалиста через пять критериев.',
+ sections:[
+ {h:'Задача', l:'Роль и принципы создания названий', fields:[
+  {k:'proj',label:'Что за бренд',type:'text',req:1,ph:'Халяльный мармелад на пектине'},
+  {k:'task',label:'Что название должно передать',type:'area',req:1,min:8,ph:'Чистоту состава, радость, семейность'},
+  {k:'aud',label:'Для кого',type:'text',req:1},
+  {k:'mkt',label:'Рынки',type:'choice',req:1,opts:['Только Россия','Россия и СНГ','Международный']}
+ ]},
+ {h:'Варианты', l:'Подходы к концепциям названий', hint:'Придумайте минимум пять вариантов и попробуйте разные подходы: сокращение, акроним, аллитерацию, стыковку слов, альтернативное написание, звукоподражание, неологизм, аллюзию, оксюморон.', fields:[
+  {k:'var',type:'rows',rowLabel:'Вариант',add:'вариант',minRows:5,maxRows:15,cols:[
+   {k:'n',label:'Название',type:'text',req:1},
+   {k:'a',label:'Подход',type:'choice',req:1,opts:['Сокращение','Акроним','Аллитерация','Стыковка слов','Альтернативное написание','Звукоподражание','Неологизм','Аллюзия','Оксюморон','Другое']},
+   {k:'m',label:'Смысл и ассоциации',type:'area',req:1,min:4}]}
+ ]},
+ {h:'Финалист', l:'Критерии оценки и отбора названия', fields:[
+  {k:'fin',label:'Финальное название',type:'text',req:1},
+  {k:'crit',label:'Проверка по пяти критериям',type:'multi',req:1,all:1,opts:['Лаконичность: можно продиктовать по телефону с первого раза','Аудитория: сказала название разным людям — понимают и чувствуют нужное','Уникальность: проверила поиск, домены .ru и .com, базу Роспатента','Интернациональность: нет ловушек и сленга в других языках','Нет скрытых значений и поводов для мемов']},
+  {k:'why',label:'Почему именно это название',type:'area',req:1,min:12},
+  {k:'logo',label:'Как название поведёт себя в логотипе',type:'area',ph:'Короткое слово хорошо встаёт в сетку, удобно анимировать'}
+ ]}
+ ],
+ check:function(v,E,W,H){
+  var rs=H.rows('var'), ap={}; rs.forEach(function(r){ if(r.a) ap[r.a]=1; });
+  if(rs.length>=5&&Object.keys(ap).length<3) W['var']='Почти все варианты одним подходом. Попробуйте ещё хотя бы два других — так находятся неожиданные имена.';
+  var f=String(v.fin||'').trim();
+  if(f){ var syl=(f.match(/[аеёиоуыэюяaeiouy]/gi)||[]).length; if(syl>4) W['fin']='В названии '+syl+' слогов. Хорошее имя — 2–3 слога: его легче запомнить и продиктовать.';
+    if(rs.length&&!rs.some(function(r){return String(r.n||'').trim().toLowerCase()===f.toLowerCase();})) W['fin']=(W['fin']?W['fin']+' ':'')+'Финалиста нет среди вариантов — добавьте его в список с подходом и смыслом.'; }
+ }
+},
+
+'k1-10':{title:'Дескриптор и слоган',
+ lead:'Дескриптор доносит, слоган вдохновляет. Дескриптор объясняет, чем занимается бренд, слоган передаёт философию и эмоцию.',
+ sections:[
+ {h:'Опора из платформы', l:'Дескриптор и слоган', fields:[
+  {k:'proj',label:'Название бренда',type:'text',req:1},
+  {k:'what',label:'Что именно вы делаете',type:'area',req:1,min:5},
+  {k:'pos',label:'Формат: магазин или бутик, школа или академия',type:'text',ph:'Позиционирование меняет слова: «магазин» и «бутик» звучат по-разному'},
+  {k:'utp',label:'Главное отличие, УТП',type:'text',req:1},
+  {k:'vals',label:'Миссия и ценности',type:'area',req:1,min:5},
+  {k:'style',label:'Стиль бренда',type:'choice',req:1,opts:['Забота','Статус','Поддержка','Юмор','Вдохновение']}
+ ]},
+ {h:'Дескриптор', l:'Дескриптор и слоган', hint:'Одно простое предложение без метафор и двусмысленности. Пример: «Фруктовый мармелад без желатина и добавок».', fields:[
+  {k:'desc',label:'Дескриптор',type:'text',req:1},
+  {k:'dck',label:'Проверка',type:'multi',req:1,all:1,opts:['Сразу понятно, что вы делаете','Нет метафор и абстракций','Отражено отличие от других']}
+ ]},
+ {h:'Слоган', l:'Дескриптор и слоган', hint:'Ищите суть бренда: для кого он, зачем, какие эмоции несёт. Пробуйте ритм, игру слов, эмпатию, метафору. Пример: «Радость, которую можно».', fields:[
+  {k:'sl',type:'rows',rowLabel:'Вариант',add:'вариант',minRows:3,maxRows:10,cols:[
+   {k:'s',label:'Слоган',type:'text',req:1},
+   {k:'w',label:'Какую ценность или эмоцию несёт',type:'text',req:1}]},
+  {k:'fin',label:'Финальный слоган',type:'text',req:1},
+  {k:'sck',label:'Проверка',type:'multi',req:1,all:1,opts:['Понятный','Короткий','Ритмичный','Соответствует бренду и аудитории']}
+ ]},
+ {h:'Обоснование', fields:[
+  {k:'why',label:'Почему такие формулировки и как они связаны с названием и платформой',type:'area',req:1,min:15}
+ ]}
+ ],
+ check:function(v,E,W,H){
+  var d=String(v.desc||'').trim(), s=String(v.fin||'').trim();
+  if(d&&words(d)>9) W['desc']='Дескриптор длинноват: '+words(d)+' слов. Попробуйте уложиться в одно короткое предложение.';
+  if(d&&/[!?]/.test(d)) W['desc']='В дескрипторе не нужны восклицания и вопросы — он информирует, а не зовёт.';
+  if(s&&words(s)>7) W['fin']='Слоган из '+words(s)+' слов. Чем короче, тем лучше запоминается.';
+  if(s&&d&&s.toLowerCase()===d.toLowerCase()) E['fin']='Слоган совпадает с дескриптором. Дескриптор объясняет, слоган вдохновляет.';
+ }
+},
+
 'k1-2':{title:'Конструктор интервью',
  lead:'Соберите сценарий разговора с заказчиком: от простого к личному, от формального к смысловому. В конце получится готовый список вопросов, который можно отправить клиенту или держать перед глазами на созвоне.',
  sections:[
@@ -565,6 +749,7 @@ var CSS="#ucd-k .t-ov{position:fixed;inset:0;z-index:9990;background:var(--green
 "#ucd-k .f-num{display:inline-flex;align-items:center;gap:10px}#ucd-k .f-num .f-in{width:110px}#ucd-k .f-num b{font-weight:400;color:var(--gold2);font-size:18px}"+
 "#ucd-k .f-pills{display:flex;flex-wrap:wrap;gap:8px}#ucd-k .f-pill{background:transparent;border:1px solid rgba(165,131,80,.6);color:var(--milk);font:15px var(--sans);padding:10px 16px;cursor:pointer;transition:background .2s,border-color .2s}"+
 "#ucd-k .f-pill:hover{border-color:var(--gold2)}#ucd-k .f-pill.on{background:var(--gold);border-color:var(--gold);color:var(--green)}"+
+"#ucd-k .f-desc{display:block;font-size:15px;line-height:1.55;color:rgba(237,237,237,.85);margin-top:12px;padding-left:12px;border-left:2px solid rgba(165,131,80,.6)}#ucd-k .f-desc:empty{display:none}"+
 "#ucd-k .f-help{display:block;font-size:14px;line-height:1.5;color:rgba(237,237,237,.55);margin-top:8px}"+
 "#ucd-k .f-msg{display:block;font-size:14px;color:#e2a585;margin-top:8px}#ucd-k .f-msg--top{margin:0 0 14px}#ucd-k p.f-msg{margin:0 0 16px}"+
 "#ucd-k .f-warn{display:block;font-size:14px;line-height:1.5;color:var(--gold2);margin-top:8px;padding-left:12px;border-left:2px solid var(--gold)}"+
@@ -696,20 +881,21 @@ function form(id,ctx){
   var F=FORM[id]; if(!F) return false;
   var KEY='ucdt-form-'+id, v={}; try{v=JSON.parse(localStorage.getItem(KEY))||{};}catch(e){}
   var o=overlay(ctx), box=o.box, E={}, W={}, tried=false, timer;
-  F.sections.forEach(function(s){ s.fields.forEach(function(f){ if(f.type==='rows'){ if(!Array.isArray(v[f.k])) v[f.k]=[]; while(v[f.k].length<Math.max(f.minRows||1,1)) v[f.k].push({}); } }); });
+  F.sections.forEach(function(s){ s.fields.forEach(function(f){ if(f.type==='rows'){ if(!Array.isArray(v[f.k])) v[f.k]=[]; if(!v[f.k].length&&f.init) v[f.k]=f.init.map(function(x){return Object.assign({},x);}); while(v[f.k].length<Math.max(f.minRows||1,1)) v[f.k].push({}); } }); });
   function save(){ clearTimeout(timer); timer=setTimeout(function(){ try{localStorage.setItem(KEY,JSON.stringify(v));}catch(e){} },250); }
   function getp(p){ var a=p.split('.'), x=v; for(var i=0;i<a.length;i++){ if(x==null) return undefined; x=x[a[i]]; } return x; }
   function setp(p,val){ var a=p.split('.'), x=v; for(var i=0;i<a.length-1;i++) x=x[a[i]]; x[a[a.length-1]]=val; }
   var H={ rows:function(k){ return (v[k]||[]).filter(filled); }, lines:lines,
     picked:function(k){ return (v[k]||[]).length+lines(v[k+'_own']).length; } };
 
+  function findF(p){ var a=p.split('.'), r=null; F.sections.forEach(function(s){ s.fields.forEach(function(f){ if(f.k===a[0]) r=f; }); }); if(r&&r.type==='rows'&&a[2]) r=r.cols.filter(function(c){return c.k===a[2];})[0]||null; return r; }
   function fld(f,p,optSec){
     var val=getp(p), e=E[p], w=W[p], h='';
     var lab='<span class="f-lab">'+esc(nb(f.label||''))+(!f.req&&!optSec&&f.type!=='multi'?' <i>по желанию</i>':'')+'</span>';
     if(f.type==='text') h='<input class="f-in" type="text" data-p="'+p+'" value="'+esc(val||'')+'" placeholder="'+esc(f.ph||'')+'">';
     else if(f.type==='num') h='<span class="f-num"><input class="f-in" type="number" inputmode="decimal" min="0" max="100" data-p="'+p+'" value="'+esc(val||'')+'">'+(f.suf?'<b>'+f.suf+'</b>':'')+'</span>';
     else if(f.type==='area') h='<textarea class="f-in f-ta" rows="3" data-p="'+p+'" placeholder="'+esc(f.ph||'')+'">'+esc(val||'')+'</textarea>';
-    else if(f.type==='choice') h='<div class="f-pills" role="radiogroup">'+f.opts.map(function(op){ return '<button type="button" role="radio" aria-checked="'+(val===op)+'" class="f-pill'+(val===op?' on':'')+'" data-c="'+p+'" data-v="'+esc(op)+'">'+esc(op)+'</button>'; }).join('')+'</div>';
+    else if(f.type==='choice') h='<div class="f-pills" role="radiogroup">'+f.opts.map(function(op){ return '<button type="button" role="radio" aria-checked="'+(val===op)+'" class="f-pill'+(val===op?' on':'')+'" data-c="'+p+'" data-v="'+esc(op)+'">'+esc(op)+'</button>'; }).join('')+'</div>'+(f.desc?'<span class="f-desc">'+(val&&f.desc[val]?esc(nb(f.desc[val])):'')+'</span>':'');
     else if(f.type==='multi'){ var arr=val||[];
       h='<div class="f-checks">'+f.opts.map(function(op){ var on=arr.indexOf(op)>-1; return '<label class="c-it f-ck"><input type="checkbox" data-m="'+p+'" value="'+esc(op)+'"'+(on?' checked':'')+'><span class="c-box"></span><span class="c-tx">'+esc(nb(op))+'</span></label>'; }).join('')+'</div>'+
         (f.own?'<textarea class="f-in f-ta f-own" rows="2" data-p="'+p+'_own" placeholder="Свои вопросы, каждый с новой строки">'+esc(v[p+'_own']||'')+'</textarea>'+(W[p+'_own']?'<span class="f-warn">'+esc(nb(W[p+'_own']))+'</span>':''):''); }
@@ -742,7 +928,7 @@ function form(id,ctx){
 
   function chk(f,p,soft){
     var val=getp(p), T=soft?W:E;
-    if(f.type==='multi'){ if(f.req&&!H.picked(p)) T[p]='Выберите хотя бы один вариант'; return; }
+    if(f.type==='multi'){ if(f.all&&(v[p]||[]).length<f.opts.length) T[p]='Отметьте все пункты. Если какой-то не проходит, вернитесь и доработайте.'; else if(f.req&&!H.picked(p)) T[p]='Выберите хотя бы один вариант'; return; }
     var s=val==null?'':String(val).trim();
     if(f.req&&!s){ if(!soft) E[p]=f.type==='choice'?'Выберите вариант':'Заполните поле'; return; }
     if(s&&f.min&&words(s)<f.min) T[p]='Слишком коротко: '+words(s)+' '+plural(words(s),'слово','слова','слов')+', нужно от '+f.min+'. Раскройте мысль.';
@@ -771,6 +957,7 @@ function form(id,ctx){
     var p=b.getAttribute('data-c');
     if(p){ var val=b.getAttribute('data-v'); val=getp(p)===val?'':val; setp(p,val); save(); prog();
       [].forEach.call(b.parentNode.children,function(x){ var on=x.getAttribute('data-v')===val; x.classList.toggle('on',on); x.setAttribute('aria-checked',on); });
+      var dd=b.parentNode.nextElementSibling; if(dd&&dd.classList.contains('f-desc')){ var fd=findF(p); dd.innerHTML=fd&&fd.desc&&fd.desc[val]?esc(nb(fd.desc[val])):''; }
       var ff=b.closest('.f-f'); if(ff&&ff.classList.contains('f-err')){ ff.classList.remove('f-err'); var m=ff.querySelector(':scope>.f-msg'); if(m) m.remove(); } return; }
     if(b.hasAttribute('data-add')){ var k=b.getAttribute('data-add'); v[k].push({}); save(); draw();
       var rows=box.querySelectorAll('[data-f="'+k+'"] .f-row'), last=rows[rows.length-1]; if(last){ last.scrollIntoView({block:'start'}); var inp=last.querySelector('input,textarea'); if(inp) inp.focus({preventScroll:true}); } return; }
