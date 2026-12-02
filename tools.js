@@ -216,6 +216,111 @@ var QUIZ={
 ]}
 };
 
+/* ================= ДАННЫЕ: ЧЕК-ЛИСТЫ ================= */
+/* groups: h — раздел, l — лекция; items: t — пункт, w — подсказка (необязательно) */
+var CHECK={
+'k1-1':{title:'Целостность бренда', lead:'Пройдитесь по бренду, над которым работаете, и честно отметьте то, что уже есть. Если на многие пункты ответ «нет» или «не уверена» — целостность бренда под угрозой.', groups:[
+ {h:'Смысл', l:'Целостность бренда', items:[
+  {t:'Позиционирование и миссия зафиксированы в бренд-платформе и понятны всей команде'},
+  {t:'Ценности, ЦА, уникальность и tone of voice записаны, а не «держатся в голове»'},
+  {t:'Тон речи совпадает на сайте, в сторис и в коммерческом предложении'}]},
+ {h:'Визуал', l:'Целостность бренда', items:[
+  {t:'Есть визуальный гайд или брендбук, понятный даже новичку'},
+  {t:'В гайде есть логотип и его версии, шрифты, цвета, отступы, стиль фото и иллюстраций'},
+  {t:'Есть примеры верных и неверных решений и применение на разных носителях'}]},
+ {h:'Шаблоны', l:'Целостность бренда', items:[
+  {t:'Сделаны шаблоны для постов в соцсетях'},
+  {t:'Сделаны шаблоны презентаций, документов и КП'},
+  {t:'Шаблоны и примеры доступны всем участникам команды'}]},
+ {h:'Делегирование', l:'Целостность бренда', items:[
+  {t:'Посты или упаковку можно отдать другому человеку без потери характера бренда'},
+  {t:'Подготовлен вводный пакет для новых подрядчиков (PDF, Notion или ссылка)'},
+  {t:'Есть сценарии: как бренд отвечает на негатив и отзывы, как пишутся подписи и заголовки'}]},
+ {h:'Контроль и рост', l:'Адаптивность и масштаб бренда', items:[
+  {t:'Назначен ответственный за целостность бренда'},
+  {t:'Определены контрольные точки: кто проверяет и согласовывает материалы'},
+  {t:'Запланирован аудит контента и визуала не реже раза в полгода'},
+  {t:'Проверено, как бренд адаптируется под новые носители, форматы и аудитории'}]},
+ {h:'Метрики', l:'Метрики и KPI бренда', items:[
+  {t:'Выбраны метрики, по которым вы будете отслеживать, работает ли бренд'}]}
+]},
+'k4-1':{title:'Проверка логотипа', lead:'Проверка перед финальной сдачей логотипа клиенту. Отмечайте только то, что действительно сделано.', groups:[
+ {h:'Подготовка и стратегия', l:'Чек-лист: полный цикл работы над логотипом', items:[
+  {t:'Собрана базовая информация о клиенте: сайт, соцсети, ниша, специфика'},
+  {t:'Проведён бриф: миссия, ЦА, конкуренты, пожелания'},
+  {t:'Составлено ТЗ: тип логотипа, количество направлений и правок, дедлайны, критерии успеха'},
+  {t:'Подписан договор, оплачен аванс'},
+  {t:'Решено, кто и где покупает лицензию на шрифты'},
+  {t:'Проведён анализ ЦА и конкурентов, создана бренд-платформа'}]},
+ {h:'Концепция', l:'Чек-лист: полный цикл работы над логотипом', items:[
+  {t:'Собран мудборд по правилу 60/30/10'},
+  {t:'Сделано не меньше 20–30 быстрых эскизов'},
+  {t:'Идея сверена с бренд-платформой: миссией, ценностями, ЦА'},
+  {t:'Отсеяны слабые идеи, которые держатся только на цвете или текстуре'},
+  {t:'Создан чёрно-белый макет в векторе'}]},
+ {h:'Финальная отрисовка', l:'Чек-лист: полный цикл работы над логотипом', items:[
+  {t:'Проверены геометрия и симметрия, проведена оптическая коррекция'},
+  {t:'Сделаны все версии: основная, моно, инверсия, одноцветная, горизонтальная, вертикальная, иконка'},
+  {t:'Указаны минимальный размер и охранное поле'},
+  {t:'Подготовлены цвета: RGB, CMYK, Pantone, RAL'}]},
+ {h:'Тесты', l:'Чек-лист: полный цикл работы над логотипом', items:[
+  {t:'Ч/б-тест: логотип узнаётся без цвета'},
+  {t:'Микро-тест: читается при 16–24 px и 10–12 мм'},
+  {t:'Инверсия: не «проваливается» на тёмном фоне'},
+  {t:'Блюр-тест: при лёгком размытии форма читается'},
+  {t:'Жёсткие носители: тиснение, штамп, гравировка — без слишком тонких элементов'}]},
+ {h:'Сдача', l:'Этапы работы: от брифа до брендбука', items:[
+  {t:'Сделана презентация: идея, обоснование, применение, мокапы'},
+  {t:'Получена обратная связь, утверждён финальный вариант'},
+  {t:'Создан логобук: правила использования, цвета, размеры, запреты'},
+  {t:'Пакет файлов: вектор AI/EPS/PDF/SVG и растр PNG/JPEG', w:'Папки /RGB, /CMYK, /Pantone и /Primary, /Monochrome, /Inverse, /Icon'},
+  {t:'Файлы названы понятно, например BrandName_Logo_Primary_RGB.svg'},
+  {t:'Приложен правовой пакет: акт передачи, лицензионный договор'},
+  {t:'В договоре прописано количество правок и границы «нового направления»'}]},
+ {h:'Перед отправкой', l:'Чек-лист: полный цикл работы над логотипом', items:[
+  {t:'Логотип читается во всех версиях и размерах'},
+  {t:'Все файлы открываются: Illustrator, Photoshop, браузер'},
+  {t:'Файлы, презентация и логобук упакованы в одну папку'}]}
+]},
+'k5-5':{title:'Проверка макета перед печатью', lead:'Пройдитесь по своему PDF перед отправкой в типографию. Цифры ниже — учебный стандарт, но главное всегда техтребования конкретной типографии.', groups:[
+ {h:'Формат и вылеты', l:'Припуски под обрез', items:[
+  {t:'Размер документа равен чистовому формату изделия'},
+  {t:'Вылеты заданы со всех четырёх сторон, обычно 3 мм или по ТЗ типографии'},
+  {t:'Фон и фото «в край» дотянуты до границы вылетов, а не обрываются по линии реза'},
+  {t:'Текст, логотип и контакты не ближе 3–5 мм к линии реза'},
+  {t:'Нет тонких рамок прямо по линии реза'},
+  {t:'При экспорте включено «Use Document Bleed Settings» и метки реза, если их просят'}]},
+ {h:'Цвет и краски', l:'Сумма красок', items:[
+  {t:'Макет в CMYK по профилю типографии, без случайных RGB-картинок', w:'Фото переводим через Edit → Convert to Profile, а не через Image → Mode'},
+  {t:'Сумма красок не выше лимита типографии, обычно 280–300 %', w:'Photoshop: Info → Total Ink. InDesign: Separations Preview → Ink Limit'},
+  {t:'Мелкий чёрный текст, тонкие линии, штрих- и QR-коды — только 0/0/0/100'},
+  {t:'Крупные чёрные плашки больше 10×10 мм — составной чёрный в пределах лимита'},
+  {t:'Pantone, лак, фольга, белила заданы отдельными spot-цветами с понятными именами'}]},
+ {h:'Изображения', l:'Разрешение в печати', items:[
+  {t:'Effective PPI всех фото около 300 для полиграфии «на вытянутой руке»', w:'Illustrator: панель Links → Effective PPI'},
+  {t:'Маленькие картинки не растянуты; 300 ppi не выставлены «задним числом» с ресэмплингом'},
+  {t:'Для EPS все картинки внедрены (Embed), а не стоят ссылками'}]},
+ {h:'Текст и шрифты', l:'Шрифты для печати', items:[
+  {t:'Текст и логотипы векторные, не растр из Photoshop'},
+  {t:'Формат шрифтов подходит типографии: OpenType CFF/PS, а не TrueType, если его не принимают'},
+  {t:'Шрифты встроены в PDF или переведены в кривые — как просит типография'},
+  {t:'У шрифтов есть лицензия; файлы шрифтов не передаются в типографию без права на это'}]},
+ {h:'Оверпринт и треппинг', l:'Оверпринт и треппинг', items:[
+  {t:'Чёрный текст 0/0/0/100 с Overprint Fill, чтобы не было белого ореола'},
+  {t:'У цветных объектов оверпринт не включён без согласования с типографией'},
+  {t:'Нет тонких многокрасочных элементов и мелких вывороток, где сдвиг сразу заметен'}]},
+ {h:'Вырубка', l:'Подготовка под вырубку', items:[
+  {t:'Контур вырубки векторный, на отдельном слое или spot-цвете, совпадает с изображением'},
+  {t:'Контур утверждён на производстве'}]},
+ {h:'Сдача в типографию', l:'Форматы файлов и сдача в типографию', items:[
+  {t:'PDF/X в той версии, которую просит типография (X-1a или X-4)'},
+  {t:'Страницы постранично, не разворотами, если не сказано иначе'},
+  {t:'Нет скрытых слоёв, вариантов и интерактива'},
+  {t:'Есть превью JPG или PDF с подписями «лицо», «оборот», сгибы'},
+  {t:'Есть письмо с ТЗ: формат, тираж, цветность, бумага, отделка, перечень файлов'}]}
+]}
+};
+
 /* ================= ОБЩЕЕ ================= */
 var CSS="#ucd-k .t-ov{position:fixed;inset:0;z-index:9990;background:var(--green);overflow:auto;-webkit-overflow-scrolling:touch}"+
 "#ucd-k .t-in{max-width:760px;margin:0 auto;padding:clamp(18px,4vw,48px) clamp(16px,4vw,32px) 64px}"+
@@ -242,7 +347,21 @@ var CSS="#ucd-k .t-ov{position:fixed;inset:0;z-index:9990;background:var(--green
 "#ucd-k .t-miss{text-align:left;margin:40px 0 0;padding:0;list-style:none;border-top:1px solid rgba(165,131,80,.45)}"+
 "#ucd-k .t-miss li{padding:16px 0;border-bottom:1px solid rgba(165,131,80,.25);font-size:16px}#ucd-k .t-miss span{display:block;color:var(--gold2);font-size:14px;margin-top:4px}"+
 "#ucd-k .t-why a,#ucd-k .t-miss a{color:var(--gold2);text-decoration:underline;text-underline-offset:3px}#ucd-k .t-why a:hover,#ucd-k .t-miss a:hover{color:var(--milk)}#ucd-k .t-miss h4{font-size:14px;letter-spacing:.14em;text-transform:uppercase;font-weight:500;color:var(--gold2);margin:24px 0 8px}"+
-"@media(max-width:600px){#ucd-k .t-opt{font-size:16px;padding:14px 16px}#ucd-k .t-acts .k-btn{width:100%;justify-content:center}}";
+"@media(max-width:600px){#ucd-k .t-opt{font-size:16px;padding:14px 16px}#ucd-k .t-acts .k-btn{width:100%;justify-content:center}}"+
+"#ucd-k .c-lead{font-size:17px;line-height:1.55;color:rgba(237,237,237,.85);margin:0 0 32px;max-width:640px}"+
+"#ucd-k .c-grp{margin:0 0 32px}#ucd-k .c-grp h3{font-family:var(--sans);font-weight:500;font-size:13px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold2);margin:0 0 4px}"+
+"#ucd-k .c-grp .c-src{font-size:14px;color:rgba(237,237,237,.6);margin:0 0 12px}#ucd-k .c-grp .c-src a{color:rgba(237,237,237,.75)}"+
+"#ucd-k .c-it{display:flex;gap:16px;align-items:flex-start;padding:14px 0;border-bottom:1px solid rgba(165,131,80,.25);cursor:pointer}"+
+"#ucd-k .c-it input{position:absolute;opacity:0;pointer-events:none}"+
+"#ucd-k .c-box{flex:0 0 24px;height:24px;border:1px solid var(--gold);display:flex;align-items:center;justify-content:center;margin-top:1px;transition:background .2s}"+
+"#ucd-k .c-it input:checked+.c-box{background:var(--gold)}#ucd-k .c-it input:checked+.c-box:after{content:'';width:6px;height:11px;border:solid var(--green);border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px)}"+
+"#ucd-k .c-it input:focus-visible+.c-box{outline:2px solid var(--gold2);outline-offset:2px}"+
+"#ucd-k .c-tx{font-size:17px;line-height:1.5;color:var(--milk)}#ucd-k .c-tx small{display:block;font-size:14px;color:rgba(237,237,237,.6);margin-top:4px}"+
+"#ucd-k .c-it input:checked~.c-tx{color:rgba(237,237,237,.7)}"+
+"#ucd-k .c-foot{position:sticky;bottom:0;background:var(--green);padding:16px 0;border-top:1px solid rgba(165,131,80,.45);display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}"+
+"#ucd-k .c-left{font-size:15px;color:rgba(237,237,237,.8)}#ucd-k .k-btn[disabled]{opacity:.45;cursor:default}"+
+"#ucd-k .c-reset{background:none;border:0;color:rgba(237,237,237,.6);font:inherit;font-size:14px;text-decoration:underline;cursor:pointer}"+
+"@media(max-width:600px){#ucd-k .c-foot .k-btn{width:100%;justify-content:center}}";
 
 function el(h){var d=document.createElement('div'); d.innerHTML=h; return d.firstChild;}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
@@ -310,9 +429,38 @@ function quiz(id,ctx){
   step(); return true;
 }
 
+
+/* ================= ЧЕК-ЛИСТ ================= */
+function check(id,ctx){
+  var C=CHECK[id]; if(!C) return false;
+  var KEY='ucdt-check-'+id, st={}; try{st=JSON.parse(localStorage.getItem(KEY))||{};}catch(e){}
+  var o=overlay(ctx), box=o.box, total=0, passed=false;
+  C.groups.forEach(function(g){ total+=g.items.length; });
+  function count(){ var n=0; for(var k in st) if(st[k]) n++; return n; }
+  function draw(){
+    var n=count();
+    box.innerHTML=top(o,ctx,n+' из '+total)+'<h2 class="t-h">'+esc(nb(C.title))+'</h2><div class="t-bar"><i style="width:'+(n/total*100)+'%"></i></div>'+
+      '<p class="c-lead">'+esc(nb(C.lead))+'</p>'+
+      C.groups.map(function(g,gi){ return '<section class="c-grp"><h3>'+esc(g.h)+'</h3>'+(g.l?'<p class="c-src">Лекция: '+lk(ctx,g.l,'«'+esc(g.l)+'»')+'</p>':'')+
+        g.items.map(function(it,ii){ var k=gi+'.'+ii; return '<label class="c-it"><input type="checkbox" data-k="'+k+'"'+(st[k]?' checked':'')+'><span class="c-box"></span><span class="c-tx">'+esc(nb(it.t))+(it.w?'<small>'+esc(nb(it.w))+'</small>':'')+'</span></label>'; }).join('')+'</section>'; }).join('')+
+      '<div class="c-foot"><span class="c-left" data-left></span><button class="c-reset" type="button" data-reset>Сбросить</button><button class="k-btn" type="button" data-fin>Всё проверено</button></div>';
+    box.querySelector('[data-x]').onclick=o.close;
+    [].forEach.call(box.querySelectorAll('[data-k]'),function(cb){ cb.onchange=function(){ st[cb.getAttribute('data-k')]=cb.checked; if(!cb.checked) delete st[cb.getAttribute('data-k')]; try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){} upd(); }; });
+    box.querySelector('[data-reset]').onclick=function(){ st={}; try{localStorage.removeItem(KEY);}catch(e){} var y=o.ov.scrollTop; draw(); o.ov.scrollTop=y; };
+    box.querySelector('[data-fin]').onclick=function(){ if(count()<total) return; if(ctx.onPass) ctx.onPass(); passed=true;
+      var f=box.querySelector('.c-foot'); f.innerHTML='<span class="c-left">Готово. Задание отмечено выполненным.</span><button class="k-btn" type="button" data-x3>Вернуться на кафедру</button>'; f.querySelector('[data-x3]').onclick=o.close; };
+    upd();
+  }
+  function upd(){ var n=count(), left=total-n;
+    box.querySelector('.t-cnt').textContent=n+' из '+total; box.querySelector('.t-bar i').style.width=(n/total*100)+'%';
+    var l=box.querySelector('[data-left]'), b=box.querySelector('[data-fin]'); if(!l||!b) return;
+    l.textContent=left?('Осталось '+left+' '+plural(left,'пункт','пункта','пунктов')):'Все пункты отмечены'; b.disabled=!!left; }
+  draw(); return true;
+}
+
 window.UCDT={
   _q:QUIZ,
   has:function(id){ return !!QUIZ[id.replace(/^quiz:/,'')]; },
-  open:function(id,ctx){ var p=id.split(':'); if(p[0]==='quiz') return quiz(p[1],ctx||{}); return false; }
+  open:function(id,ctx){ var p=id.split(':'); if(p[0]==='quiz') return quiz(p[1],ctx||{}); if(p[0]==='check') return check(p[1],ctx||{}); return false; }
 };
 })();
