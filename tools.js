@@ -401,6 +401,122 @@ var CHECK={
 ]}
 };
 
+/* ================= КОНСТРУКТОРЫ ================= */
+var FORM={
+'k1-2':{title:'Конструктор интервью',
+ lead:'Соберите сценарий разговора с заказчиком: от простого к личному, от формального к смысловому. В конце получится готовый список вопросов, который можно отправить клиенту или держать перед глазами на созвоне.',
+ sections:[
+ {h:'Подготовка', l:'Методы сбора информации перед началом проекта', fields:[
+  {k:'proj',label:'Проект',type:'text',req:1,ph:'Например: халяльный мармелад «Сафия»'},
+  {k:'who',label:'С кем разговор',type:'choice',req:1,opts:['Заказчик','Представитель аудитории','Команда клиента']},
+  {k:'fmt',label:'Формат интервью',type:'choice',req:1,opts:['Созвон','Голосовые от клиента','Глубинная анкета'],help:'Созвон даёт интонации и уточнения по ходу. Голосовые сохраняют живость. Анкета удобна клиенту, но ответы бывают сухими: добавьте примеры и попросите рассказать историю.'},
+  {k:'goal',label:'Что я хочу понять из этого интервью',type:'area',req:1,min:8,ph:'Например: почему клиент начал проект, кого видит своим покупателем и каким бренд должен ощущаться'}
+ ]},
+ {h:'Вопросы', l:'Интервью: как услышать суть, а не просто слова', hint:'Отметьте вопросы, которые подходят проекту, и допишите свои. Не нужно брать всё подряд: 10–20 вопросов достаточно для живого разговора. Свои вопросы задавайте открыто: через «что», «почему», «как».', fields:[
+  {k:'q1',label:'О проекте и мотивации',type:'multi',own:1,opts:['Почему вы решили запустить этот проект?','Что стало отправной точкой?','В чём уникальность вашего продукта или услуги?','Как вы сами объясняете, что вы делаете?','Чем вы гордитесь в своём проекте?','Что означает ваше название?']},
+  {k:'q2',label:'О целевой аудитории',type:'multi',own:1,opts:['Для кого вы это делаете? Опишите своего идеального клиента.','Какие проблемы или желания вы помогаете решать?','Что больше всего ценит ваша аудитория?','Какие возражения у них могут быть?','Где и как они обычно сталкиваются с брендом?']},
+  {k:'q3',label:'О бренде',type:'multi',own:1,opts:['Есть ли у бренда философия, миссия или ценности?','Если бы ваш бренд был человеком — каким бы он был?','Каким вы хотите, чтобы вас воспринимали?','Какими тремя словами можно описать характер бренда?','Какие ассоциации вы хотите вызывать у людей?']},
+  {k:'q4',label:'О визуале',type:'multi',own:1,opts:['Какие бренды вам нравятся визуально и почему?','Что вам категорически не нравится в оформлении других?','Какой визуальный стиль вы точно не хотите?','Что вас сейчас раздражает или смущает в вашем дизайне?']},
+  {k:'q5',label:'О конкурентах и рынке',type:'multi',own:1,opts:['С кем вы конкурируете за внимание?','Чем вы отличаетесь?','Какие решения у конкурентов вам нравятся?','Есть ли бренды, на которые вы ориентируетесь?']},
+  {k:'q6',label:'О целях и задачах',type:'multi',own:1,opts:['Что для вас означает «успешный брендинг»?','Какие задачи должен решать визуал?','Где и как вы будете использовать айдентику?','Есть ли у вас уже сайт, соцсети, упаковка?']},
+  {k:'q7',label:'О будущем и развитии',type:'multi',own:1,opts:['Куда вы хотите развивать бренд?','Планируете ли расширение аудитории или новые продукты?','Какой вы видите идеальную картину через год?']},
+  {k:'q8',label:'Технические моменты',type:'multi',own:1,opts:['Есть ли у вас дедлайн?','Кто будет принимать финальные решения?','Есть ли бюджет, о котором нужно знать заранее?','Какие форматы и носители вам точно нужны?']}
+ ]},
+ {h:'После интервью', opt:1, l:'Интервью: как услышать суть, а не просто слова', hint:'Заполните, когда разговор состоится. Фиксируйте в три слоя: цитата дословно, вывод, влияние на дизайн. Ищите повторы, эмоции и противоречия: «хочу строгость, но чтобы было уютно» — это и есть точка для творческого решения.', fields:[
+  {k:'fix',type:'rows',rowLabel:'Цитата',add:'цитату',cols:[
+   {k:'q',label:'Цитата клиента дословно',type:'area',ph:'«Мы печём по рецептам бабушки. У нас даже форма осталась с 70-х»'},
+   {k:'c',label:'Вывод: что я поняла',type:'area',ph:'У бренда есть история, связь с традицией и поколениями'},
+   {k:'d',label:'Влияние на дизайн',type:'area',ph:'Приглушённая палитра, винтажная типографика, тёплый текстильный визуал'}]},
+  {k:'ins',label:'Резюме: 5–7 главных смыслов для дизайна',type:'area',ph:'Каждый смысл с новой строки'}
+ ]}
+ ],
+ check:function(v,E,W,H){
+  var n=0; for(var i=1;i<=8;i++) n+=H.picked('q'+i);
+  if(n<10) E['§1']='Пока '+n+' '+plural(n,'вопрос','вопроса','вопросов')+'. Для живого разговора нужно хотя бы 10.';
+  ['q1','q2','q3'].forEach(function(k){ if(!H.picked(k)) E[k]='Без этого блока не будет смысла для дизайна: выберите хотя бы один вопрос.'; });
+  for(var j=1;j<=8;j++){ var bad=H.lines(v['q'+j+'_own']).filter(function(q){return /^(нравится ли|хотите ли|правда ли|будет ли|можно ли|согласны ли|вам нравится|любите ли)/i.test(q);}); if(bad.length) W['q'+j+'_own']='Закрытый вопрос: «'+bad[0]+'» — на него ответят «да» или «нет». Переформулируйте через «что», «почему», «как».'; }
+ },
+ out:function(v,H){ var n=0; for(var i=1;i<=8;i++) n+=H.picked('q'+i); return 'Вопросов в сценарии: '+n; }
+},
+
+'k1-3':{title:'Конструктор портрета ЦА',
+ lead:'Разделите аудиторию на сегменты, оцифруйте их и опишите ядро так, чтобы из портрета вытекали дизайнерские решения. Продукт никогда не бывает «для всех».',
+ sections:[
+ {h:'Цель анализа', l:'Анализ целевой аудитории: мотивы, сегменты, цели', fields:[
+  {k:'proj',label:'Проект',type:'text',req:1,ph:'Например: халяльный мармелад на пектине'},
+  {k:'goal',label:'Зачем я анализирую аудиторию',type:'area',req:1,min:8,ph:'Например: понять, какое стилистическое решение выбрать для логотипа и какую палитру составить'},
+  {k:'mkt',label:'Формат',type:'choice',req:1,opts:['B2C','B2B','B2C и B2B'],help:'B2C — продаёте человеку для себя. B2B — другому бизнесу: магазину, закупщику, компании.'},
+  {k:'src',label:'Откуда данные',type:'multi',req:1,opts:['Бриф и интервью с клиентом','Анкеты и квизы','Отзывы на маркетплейсах','Соцсети и комментарии конкурентов','Клиентская база','Открытые исследования','Логика ниши'],help:'Если цифр нет, это нормально: прикиньте по отзывам, комментариям и логике ниши.'}
+ ]},
+ {h:'Сегменты и оцифровка', l:'Оцифровка целевой аудитории', hint:'Оцифровка не про точность, а про ясность: прикиньте, какая доля аудитории относится к каждому сегменту. Сумма должна быть 100%. Самый крупный сегмент станет ядром.', fields:[
+  {k:'seg',type:'rows',rowLabel:'Сегмент',add:'сегмент',minRows:2,cols:[
+   {k:'n',label:'Сегмент',type:'text',req:1,ph:'Мамы, заботящиеся о составе'},
+   {k:'t',label:'Тип',type:'choice',req:1,opts:['Основная','Косвенная','B2B'],help:'Косвенная — не пользуется сама, но влияет на покупку: муж дарит, подруга советует.'},
+   {k:'d',label:'Кто это',type:'text',req:1,ph:'Женщины 30–45, покупают для детей'},
+   {k:'p',label:'Доля',type:'num',req:1,suf:'%'},
+   {k:'r',label:'Роль в стратегии дизайна',type:'text',req:1,ph:'Основной фокус упаковки'}]}
+ ]},
+ {h:'Портрет ядра', l:'Анализ целевой аудитории: мотивы, сегменты, цели', hint:'Опишите самый крупный сегмент как живого человека. Не «женщина 25 лет», а история: характер, образ жизни, страхи и мечты.', fields:[
+  {k:'who',label:'Имя, возраст, род занятий',type:'text',req:1,ph:'Амина, 34 года, бухгалтер, двое детей'},
+  {k:'life',label:'Доход и семейное положение',type:'text',req:1,ph:'Доход средний, замужем'},
+  {k:'mot',label:'Мотивация: зачем покупает',type:'area',req:1,min:6,ph:'Порадовать ребёнка сладким, но без вреда'},
+  {k:'beh',label:'Поведение: как выбирает, где ищет информацию, какие соцсети',type:'area',req:1,min:6,ph:'Читает состав, смотрит отзывы, сидит в Telegram-каналах для мам'},
+  {k:'val',label:'Ценности',type:'area',req:1,min:3,ph:'Безопасность, натуральность, доверие, халяльность'},
+  {k:'pain',label:'Страхи и боли',type:'area',req:1,min:5,ph:'Боится скрытого желатина и добавок, устала проверять каждый состав'},
+  {k:'vis1',label:'Визуал: спокойный или яркий',type:'choice',req:1,opts:['Спокойный','Яркий']},
+  {k:'vis2',label:'Визуал: строгий или живой',type:'choice',req:1,opts:['Строгий','Живой']},
+  {k:'out',label:'Дизайнерские выводы',type:'area',req:1,min:15,ph:'Что из портрета следует для логотипа, цвета, шрифта, упаковки, носителей',help:'Самое главное — выводы. Каждая черта портрета превращается в решение: «читает состав» → крупные иконки «без желатина» на лицевой стороне.'},
+  {k:'role',label:'Какая роль бренда подойдёт этой аудитории',type:'text',ph:'Мамы → Заботливый'}
+ ]}
+ ],
+ check:function(v,E,W,H){
+  var rows=H.rows('seg'), sum=0; rows.forEach(function(r){ sum+=(+r.p||0); });
+  if(rows.length>=2 && Math.round(sum)!==100) E['seg']='Сумма долей сейчас '+sum+'%, а должна быть 100%.';
+  var txt=[v.goal].concat(rows.map(function(r){return (r.n||'')+' '+(r.d||'');})).join(' ');
+  var m=txt.match(/(\d{2})\s*[–—-]\s*(\d{2})/g)||[]; m.forEach(function(x){ var a=x.match(/\d{2}/g); if(+a[1]-+a[0]>15 && !W['seg']) W['seg']='Слишком широкий возраст: '+x+' — это несколько поколений с разными привычками. Разделите на сегменты.'; });
+  if(/(^|[^а-яё])(все|всех|всем)([^а-яё]|$)/i.test(rows.map(function(r){return r.n+' '+r.d;}).join(' '))) W['seg']='«Для всех» — значит ни для кого. Опишите конкретных людей.';
+ },
+ out:function(v,H){ var rows=H.rows('seg'); if(!rows.length) return ''; var c=rows.slice().sort(function(a,b){return (+b.p||0)-(+a.p||0);})[0]; return 'Ядро аудитории: '+c.n+' — '+(+c.p||0)+'%'; }
+},
+
+'k1-4':{title:'Таблица конкурентов',
+ lead:'Анализ по методу MADS: маркетинг, айдентика, дизайн-система, сообщение. Цель не повторять, а осознанно отстроиться и найти свободное место для своего бренда.',
+ sections:[
+ {h:'Цель анализа', l:'Анализ конкурентов в брендинге', fields:[
+  {k:'proj',label:'Проект',type:'text',req:1},
+  {k:'goal',label:'Зачем я провожу анализ, что хочу понять',type:'area',req:1,min:8,help:'Например: понять, какие носители чаще всего используют конкуренты; выявить, какие элементы стиля у них ведущие; найти ошибки в коммуникации, чтобы их не повторить.'}
+ ]},
+ {h:'Конкуренты по MADS', l:'Анализ конкурентов в брендинге', hint:'Возьмите 3–5 брендов с той же аудиторией и похожим каналом продаж. Домашняя мастерская с предзаказами в Telegram — не конкурент бренду с полки супермаркета. Если прямых мало, добавьте косвенных: другой продукт, та же аудитория.', fields:[
+  {k:'c',type:'rows',rowLabel:'Конкурент',add:'конкурента',minRows:3,maxRows:8,cols:[
+   {k:'n',label:'Название и ссылка',type:'text',req:1,ph:'SweetHalal, instagram.com/…'},
+   {k:'t',label:'Тип',type:'choice',req:1,opts:['Прямой','Косвенный','Референс']},
+   {k:'f',label:'Особенности: ниша, где продаётся, форматы',type:'area',req:1},
+   {k:'m',label:'M — Маркетинг: позиционирование, миссия, ценности',type:'area',req:1,help:'Если в открытом доступе нет, делайте выводы по коммуникации и визуалу.'},
+   {k:'a',label:'A — Айдентика: логотип, шрифты, цвета',type:'area',req:1},
+   {k:'d',label:'D — Дизайн-система: упаковка, сайт, соцсети, носители',type:'area',req:1},
+   {k:'s',label:'S — Сообщение: tone of voice, слоганы, обращение к ЦА',type:'area',req:1},
+   {k:'o',label:'Вывод: сильное, слабое, что взять, от чего отстроиться',type:'area',req:1,min:8}]}
+ ]},
+ {h:'Общий вывод', l:'Анализ конкурентов в брендинге', hint:'Это не пересказ таблицы, а смысловая выжимка. Без вкусовщины: не «логотип некрасивый», а «логотип воспринимается тяжеловесным из-за несбалансированной композиции».', fields:[
+  {k:'pat',label:'Какие приёмы повторяются у всех',type:'area',req:1,min:8},
+  {k:'weak',label:'Слабые и шаблонные решения',type:'area',req:1,min:6},
+  {k:'take',label:'Что можно адаптировать',type:'area',req:1,min:6},
+  {k:'avoid',label:'От чего отстроиться',type:'area',req:1,min:6},
+  {k:'tov',label:'Какой tone of voice доминирует в нише',type:'text',req:1},
+  {k:'free',label:'Свободное место: чем будет отличаться наш бренд',type:'area',req:1,min:12,help:'Ответ на цель анализа: направление будущего дизайна — стиль, атмосфера, тональность.'}
+ ]}
+ ],
+ check:function(v,E,W,H){
+  var rows=H.rows('c');
+  if(rows.length>=3 && !rows.some(function(r){return r.t==='Прямой';})) W['c']='Нет ни одного прямого конкурента. Проверьте: с кем бренд реально борется за внимание на той же полке?';
+  if(rows.length>5) W['c']='Для практики достаточно 3–5 конкурентов: лучше меньше, но глубже.';
+  var taste=/(^|[^а-яё])(некрасив|красив|нравит|не нравит|ужасн|классн|кринж|бомба|отстой)/i;
+  ['pat','weak','take','avoid','free'].forEach(function(k){ if(taste.test(v[k]||'') && !W[k]) W[k]='Похоже на вкусовщину. Объясните почему: что именно в композиции, цвете или шрифте даёт такое впечатление.'; });
+  rows.forEach(function(r){ var i=v.c.indexOf(r); if(taste.test(r.o||'') && !W['c.'+i+'.o']) W['c.'+i+'.o']='Похоже на вкусовщину. Объясните почему.'; });
+ }
+}
+};
+
 /* ================= ОБЩЕЕ ================= */
 var CSS="#ucd-k .t-ov{position:fixed;inset:0;z-index:9990;background:var(--green);overflow:auto;-webkit-overflow-scrolling:touch}"+
 "#ucd-k .t-in{max-width:760px;margin:0 auto;padding:clamp(18px,4vw,48px) clamp(16px,4vw,32px) 64px}"+
@@ -441,6 +557,35 @@ var CSS="#ucd-k .t-ov{position:fixed;inset:0;z-index:9990;background:var(--green
 "#ucd-k .c-foot{position:sticky;bottom:0;background:var(--green);padding:16px 0;border-top:1px solid rgba(165,131,80,.45);display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}"+
 "#ucd-k .c-left{font-size:15px;color:rgba(237,237,237,.8)}#ucd-k .k-btn[disabled]{opacity:.45;cursor:default}"+
 "#ucd-k .c-reset{background:none;border:0;color:rgba(237,237,237,.6);font:inherit;font-size:14px;text-decoration:underline;cursor:pointer}"+
+"#ucd-k .f-hint{font-size:15px;line-height:1.55;color:rgba(237,237,237,.75);margin:0 0 20px;max-width:640px}"+
+"#ucd-k .f-sec{padding-bottom:8px;border-bottom:1px solid rgba(165,131,80,.3);margin-bottom:40px}#ucd-k .f-sec h3{font-size:14px;margin-bottom:8px}#ucd-k .f-opt{font-style:normal;text-transform:none;letter-spacing:0;color:rgba(237,237,237,.55);font-weight:400;margin-left:6px}"+
+"#ucd-k .f-f{margin:0 0 22px}#ucd-k .f-lab{display:block;font-size:15px;color:var(--milk);margin:0 0 8px}#ucd-k .f-lab i{font-style:normal;color:rgba(237,237,237,.5);font-size:13px}"+
+"#ucd-k .f-in{width:100%;display:block;min-height:48px;padding:12px 14px;font:16px/1.5 var(--sans);color:var(--milk);background:rgba(0,0,0,.18);border:1px solid rgba(165,131,80,.55);border-radius:0;outline:none;-webkit-appearance:none;appearance:none;transition:border-color .2s}"+
+"#ucd-k .f-in:focus{border-color:var(--gold2);background:rgba(0,0,0,.24)}#ucd-k .f-in::placeholder{color:rgba(237,237,237,.38)}#ucd-k .f-ta{resize:vertical;min-height:84px}"+
+"#ucd-k .f-num{display:inline-flex;align-items:center;gap:10px}#ucd-k .f-num .f-in{width:110px}#ucd-k .f-num b{font-weight:400;color:var(--gold2);font-size:18px}"+
+"#ucd-k .f-pills{display:flex;flex-wrap:wrap;gap:8px}#ucd-k .f-pill{background:transparent;border:1px solid rgba(165,131,80,.6);color:var(--milk);font:15px var(--sans);padding:10px 16px;cursor:pointer;transition:background .2s,border-color .2s}"+
+"#ucd-k .f-pill:hover{border-color:var(--gold2)}#ucd-k .f-pill.on{background:var(--gold);border-color:var(--gold);color:var(--green)}"+
+"#ucd-k .f-help{display:block;font-size:14px;line-height:1.5;color:rgba(237,237,237,.55);margin-top:8px}"+
+"#ucd-k .f-msg{display:block;font-size:14px;color:#e2a585;margin-top:8px}#ucd-k .f-msg--top{margin:0 0 14px}#ucd-k p.f-msg{margin:0 0 16px}"+
+"#ucd-k .f-warn{display:block;font-size:14px;line-height:1.5;color:var(--gold2);margin-top:8px;padding-left:12px;border-left:2px solid var(--gold)}"+
+"#ucd-k .f-err>.f-in,#ucd-k .f-err>.f-pills .f-pill,#ucd-k .f-err>.f-num .f-in{border-color:#c98a6a}"+
+"#ucd-k .f-multi{margin-bottom:28px}#ucd-k .f-mh{font-weight:500;font-size:16px;color:var(--milk);margin:0 0 4px}#ucd-k .f-ck{padding:10px 0}#ucd-k .f-ck .c-tx{font-size:16px}#ucd-k .f-own{margin-top:12px;min-height:64px}"+
+"#ucd-k .f-row{border:1px solid rgba(165,131,80,.45);padding:18px 18px 2px;margin:0 0 16px;background:rgba(0,0,0,.08)}#ucd-k .f-rowh{display:flex;justify-content:space-between;align-items:center;margin:0 0 14px;font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold2)}"+
+"#ucd-k .k-btn.f-add{padding:12px 20px;font-size:13px;letter-spacing:.06em;text-transform:none}"+
+"#ucd-k .f-acts{display:flex;flex-wrap:wrap;gap:12px;margin:0 0 36px}#ucd-k .f-acts .k-btn{padding:12px 20px;font-size:13px;letter-spacing:.06em;text-transform:none}"+
+"#ucd-k .f-ws span{display:block;margin-top:6px}"+
+"#ucd-k .f-sum,.ucdt-print .f-sum{border:1px solid rgba(165,131,80,.55);padding:clamp(20px,4vw,40px);margin:0 0 24px}"+
+".f-sum .f-sum-k{font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:#c9a86a;margin-bottom:8px}.f-sum .f-sum-h{font-family:'VenskiSad','Venski Sad',Georgia,serif;font-weight:400;font-size:40px;line-height:1.1;margin:0 0 8px;color:#EDEDED;-webkit-text-stroke:1.2px currentColor;paint-order:stroke fill;word-spacing:.3em}"+
+".f-sum .f-sum-p{font-size:18px;margin:0 0 4px;color:#EDEDED}.f-sum .f-sum-x{font-size:15px;color:#c9a86a;margin:0}"+
+".f-sum .f-ss{margin-top:28px;padding-top:20px;border-top:1px solid rgba(165,131,80,.45)}.f-sum .f-ss h3{font-family:'Steppe',Arial,sans-serif;font-weight:500;font-size:13px;letter-spacing:.18em;text-transform:uppercase;color:#c9a86a;margin:0 0 14px}"+
+".f-sum .f-si{margin:0 0 14px;break-inside:avoid}.f-sum .f-si span{display:block;font-size:13px;color:rgba(237,237,237,.55);margin-bottom:2px}.f-sum .f-si p{margin:0;font-size:16px;line-height:1.55;color:#EDEDED}"+
+".f-sum .f-si ul{margin:4px 0 0;padding:0 0 0 18px;color:#EDEDED;font-size:16px;line-height:1.5}.f-sum .f-si li{margin:3px 0}.f-sum .f-si li::marker{color:#A58350}"+
+".f-sum .f-srow{border-left:2px solid #A58350;padding:2px 0 2px 16px;margin:0 0 20px}.f-sum .f-srow h4{font-weight:500;font-size:17px;color:#EDEDED;margin:0 0 10px}"+
+"#ucd-k .f-sum .f-sum-k,#ucd-k .f-sum .f-sum-h{display:none}.ucdt-print{display:none}"+
+"@media print{@page{size:A4;margin:0}html.ucdt-printing,html.ucdt-printing body{background:#283224!important;-webkit-print-color-adjust:exact;print-color-adjust:exact;overflow:visible!important;height:auto!important}"+
+"html.ucdt-printing body>*:not(.ucdt-print){display:none!important}html.ucdt-printing .ucdt-print{display:block!important;font-family:'Steppe',Arial,sans-serif;color:#EDEDED;background:#283224;padding:16mm 18mm;-webkit-box-decoration-break:clone;box-decoration-break:clone}"+
+".ucdt-print .ucdt-frame{position:fixed;inset:7mm;border:1px solid #A58350;outline:1px solid rgba(165,131,80,.4);outline-offset:-3mm;pointer-events:none}.ucdt-print .f-sum{border:0;padding:0;margin:0}.ucdt-print .f-srow,.ucdt-print .f-si{break-inside:avoid}.ucdt-print .f-ss h3{break-after:avoid}}"+
+"@media(max-width:600px){#ucd-k .f-row{padding:14px 12px 2px}#ucd-k .f-acts .k-btn{flex:1 1 100%;justify-content:center}.f-sum .f-sum-h{font-size:30px}}"+
 "@media(max-width:600px){#ucd-k .c-foot .k-btn{width:100%;justify-content:center}}";
 
 function el(h){var d=document.createElement('div'); d.innerHTML=h; return d.firstChild;}
@@ -538,9 +683,160 @@ function check(id,ctx){
   draw(); return true;
 }
 
+
+/* ================= КОНСТРУКТОР (движок форм) ================= */
+var STOCK=[[/качествен/i,'качественный'],[/профессионал/i,'профессиональный'],[/уникальн/i,'уникальный'],[/(^|[^а-яё])лучш/i,'лучший'],[/индивидуальн\S*\s+подход/i,'индивидуальный подход'],[/доступн\S*\s+цен/i,'доступные цены'],[/широк\S*\s+ассортимент/i,'широкий ассортимент'],[/клиентоориентир/i,'клиентоориентированный'],[/(^|[^а-яё])над[её]жн/i,'надёжный'],[/для\s+всех/i,'для всех']];
+function stock(s){ for(var i=0;i<STOCK.length;i++) if(STOCK[i][0].test(s)) return STOCK[i][1]; return ''; }
+function words(s){ return String(s||'').trim().split(/\s+/).filter(Boolean).length; }
+function lines(s){ return String(s||'').split('\n').map(function(x){return x.trim();}).filter(Boolean); }
+function filled(r){ return !!r && Object.keys(r).some(function(k){ return r[k]!=null && String(r[k]).trim(); }); }
+function br(s){ return esc(nb(s)).replace(/\n/g,'<br>'); }
+
+function form(id,ctx){
+  var F=FORM[id]; if(!F) return false;
+  var KEY='ucdt-form-'+id, v={}; try{v=JSON.parse(localStorage.getItem(KEY))||{};}catch(e){}
+  var o=overlay(ctx), box=o.box, E={}, W={}, tried=false, timer;
+  F.sections.forEach(function(s){ s.fields.forEach(function(f){ if(f.type==='rows'){ if(!Array.isArray(v[f.k])) v[f.k]=[]; while(v[f.k].length<Math.max(f.minRows||1,1)) v[f.k].push({}); } }); });
+  function save(){ clearTimeout(timer); timer=setTimeout(function(){ try{localStorage.setItem(KEY,JSON.stringify(v));}catch(e){} },250); }
+  function getp(p){ var a=p.split('.'), x=v; for(var i=0;i<a.length;i++){ if(x==null) return undefined; x=x[a[i]]; } return x; }
+  function setp(p,val){ var a=p.split('.'), x=v; for(var i=0;i<a.length-1;i++) x=x[a[i]]; x[a[a.length-1]]=val; }
+  var H={ rows:function(k){ return (v[k]||[]).filter(filled); }, lines:lines,
+    picked:function(k){ return (v[k]||[]).length+lines(v[k+'_own']).length; } };
+
+  function fld(f,p,optSec){
+    var val=getp(p), e=E[p], w=W[p], h='';
+    var lab='<span class="f-lab">'+esc(nb(f.label||''))+(!f.req&&!optSec&&f.type!=='multi'?' <i>по желанию</i>':'')+'</span>';
+    if(f.type==='text') h='<input class="f-in" type="text" data-p="'+p+'" value="'+esc(val||'')+'" placeholder="'+esc(f.ph||'')+'">';
+    else if(f.type==='num') h='<span class="f-num"><input class="f-in" type="number" inputmode="decimal" min="0" max="100" data-p="'+p+'" value="'+esc(val||'')+'">'+(f.suf?'<b>'+f.suf+'</b>':'')+'</span>';
+    else if(f.type==='area') h='<textarea class="f-in f-ta" rows="3" data-p="'+p+'" placeholder="'+esc(f.ph||'')+'">'+esc(val||'')+'</textarea>';
+    else if(f.type==='choice') h='<div class="f-pills" role="radiogroup">'+f.opts.map(function(op){ return '<button type="button" role="radio" aria-checked="'+(val===op)+'" class="f-pill'+(val===op?' on':'')+'" data-c="'+p+'" data-v="'+esc(op)+'">'+esc(op)+'</button>'; }).join('')+'</div>';
+    else if(f.type==='multi'){ var arr=val||[];
+      h='<div class="f-checks">'+f.opts.map(function(op){ var on=arr.indexOf(op)>-1; return '<label class="c-it f-ck"><input type="checkbox" data-m="'+p+'" value="'+esc(op)+'"'+(on?' checked':'')+'><span class="c-box"></span><span class="c-tx">'+esc(nb(op))+'</span></label>'; }).join('')+'</div>'+
+        (f.own?'<textarea class="f-in f-ta f-own" rows="2" data-p="'+p+'_own" placeholder="Свои вопросы, каждый с новой строки">'+esc(v[p+'_own']||'')+'</textarea>'+(W[p+'_own']?'<span class="f-warn">'+esc(nb(W[p+'_own']))+'</span>':''):''); }
+    return '<div class="f-f'+(e?' f-err':'')+(f.type==='multi'?' f-multi':'')+'" data-f="'+p+'">'+(f.type==='multi'?'<h4 class="f-mh">'+esc(nb(f.label))+'</h4>':lab)+h+
+      (f.help?'<span class="f-help">'+esc(nb(f.help))+'</span>':'')+(e?'<span class="f-msg">'+esc(nb(e))+'</span>':'')+(w&&!e?'<span class="f-warn">'+esc(nb(w))+'</span>':'')+'</div>';
+  }
+  function rowsH(f,optSec){
+    var rs=v[f.k], canDel=rs.length>Math.max(f.minRows||0,1);
+    return '<div class="f-f'+(E[f.k]?' f-err':'')+'" data-f="'+f.k+'">'+(E[f.k]?'<span class="f-msg f-msg--top">'+esc(nb(E[f.k]))+'</span>':'')+(W[f.k]&&!E[f.k]?'<span class="f-warn f-msg--top">'+esc(nb(W[f.k]))+'</span>':'')+
+      rs.map(function(r,i){ return '<div class="f-row"><div class="f-rowh"><span>'+esc(f.rowLabel)+' '+(i+1)+'</span>'+(canDel?'<button type="button" class="c-reset" data-del="'+f.k+'.'+i+'">Удалить</button>':'')+'</div>'+
+        f.cols.map(function(c){ return fld(c,f.k+'.'+i+'.'+c.k,optSec); }).join('')+'</div>'; }).join('')+
+      (f.maxRows&&rs.length>=f.maxRows?'':'<button type="button" class="k-btn k-btn--ghost f-add" data-add="'+f.k+'">+ Добавить '+esc(f.add||'строку')+'</button>')+'</div>';
+  }
+  function draw(){
+    var y=o.ov.scrollTop;
+    box.innerHTML=top(o,ctx,'Конструктор')+'<h2 class="t-h">'+esc(nb(F.title))+'</h2><div class="t-bar"><i style="width:0"></i></div>'+
+      '<p class="c-lead">'+esc(nb(F.lead))+'</p>'+
+      F.sections.map(function(s,si){ return '<section class="c-grp f-sec" data-s="'+si+'"><h3>'+(si+1)+'. '+esc(s.h)+(s.opt?' <i class="f-opt">можно заполнить позже</i>':'')+'</h3>'+
+        (s.l?'<p class="c-src">Лекция: '+lk(ctx,s.l,'«'+esc(s.l)+'»')+'</p>':'')+(s.hint?'<p class="f-hint">'+esc(nb(s.hint))+'</p>':'')+
+        (E['§'+si]?'<p class="f-msg f-err">'+esc(nb(E['§'+si]))+'</p>':'')+
+        s.fields.map(function(f){ return f.type==='rows'?rowsH(f,s.opt):fld(f,f.k,s.opt); }).join('')+'</section>'; }).join('')+
+      '<div class="c-foot"><span class="c-left" data-left>'+(tried?status():'Ответы сохраняются сами')+'</span><button class="c-reset" type="button" data-reset>Очистить</button><button class="k-btn" type="button" data-fgo>Проверить и собрать</button></div>';
+    o.ov.scrollTop=y; prog();
+  }
+  function status(){ var n=Object.keys(E).length; return n?('Осталось исправить: '+n):'Всё заполнено'; }
+  function prog(){ var t=0,d=0; F.sections.forEach(function(s){ if(s.opt) return; s.fields.forEach(function(f){
+      if(f.type==='rows'){ var rs=H.rows(f.k); for(var i=0;i<Math.max(f.minRows||1,rs.length);i++) f.cols.forEach(function(c){ if(c.req){ t++; var r=rs[i]; if(r&&r[c.k]!=null&&String(r[c.k]).trim()) d++; } }); }
+      else if(f.req){ t++; var x=v[f.k]; if(f.type==='multi'?H.picked(f.k):(x!=null&&String(x).trim())) d++; } }); });
+    var b=box.querySelector('.t-bar i'); if(b) b.style.width=(t?d/t*100:0)+'%'; }
+
+  function chk(f,p,soft){
+    var val=getp(p), T=soft?W:E;
+    if(f.type==='multi'){ if(f.req&&!H.picked(p)) T[p]='Выберите хотя бы один вариант'; return; }
+    var s=val==null?'':String(val).trim();
+    if(f.req&&!s){ if(!soft) E[p]=f.type==='choice'?'Выберите вариант':'Заполните поле'; return; }
+    if(s&&f.min&&words(s)<f.min) T[p]='Слишком коротко: '+words(s)+' '+plural(words(s),'слово','слова','слов')+', нужно от '+f.min+'. Раскройте мысль.';
+    if(s&&f.type==='num'&&(isNaN(+s)||+s<0||+s>100)) T[p]='Нужно число от 0 до 100';
+    if(s&&(f.type==='text'||f.type==='area')&&!T[p]){ var st=stock(s); if(st) W[p]='Штамп «'+st+'»: так пишут все. Замените конкретикой: чем именно, для кого, почему.'; }
+  }
+  function validate(){
+    E={}; W={};
+    F.sections.forEach(function(s){ s.fields.forEach(function(f){
+      if(f.type!=='rows') return chk(f,f.k,s.opt);
+      var n=H.rows(f.k).length;
+      if(!s.opt&&f.minRows&&n<f.minRows) E[f.k]='Нужно минимум '+f.minRows+', сейчас заполнено '+n+'.';
+      v[f.k].forEach(function(r,i){ if(!filled(r)&&(s.opt||i>=(f.minRows||0))) return; f.cols.forEach(function(c){ chk(c,f.k+'.'+i+'.'+c.k,s.opt); }); });
+    }); });
+    if(F.check) F.check(v,E,W,H);
+  }
+
+  box.addEventListener('input',function(e){ var t=e.target, p=t.getAttribute('data-p'); if(!p) return;
+    setp(p,t.value); save(); prog();
+    var ff=t.closest('.f-f'); if(ff&&ff.classList.contains('f-err')&&ff.getAttribute('data-f')===p){ ff.classList.remove('f-err'); var m=ff.querySelector(':scope>.f-msg'); if(m) m.remove(); } });
+  box.addEventListener('change',function(e){ var t=e.target, p=t.getAttribute('data-m'); if(!p) return;
+    var a=(v[p]||[]).slice(), i=a.indexOf(t.value); if(t.checked&&i<0) a.push(t.value); if(!t.checked&&i>-1) a.splice(i,1); v[p]=a; save(); prog(); });
+  box.addEventListener('click',function(e){
+    var b=e.target.closest('button'); if(!b||!box.contains(b)) return;
+    if(b.hasAttribute('data-x')) return o.close();
+    var p=b.getAttribute('data-c');
+    if(p){ var val=b.getAttribute('data-v'); val=getp(p)===val?'':val; setp(p,val); save(); prog();
+      [].forEach.call(b.parentNode.children,function(x){ var on=x.getAttribute('data-v')===val; x.classList.toggle('on',on); x.setAttribute('aria-checked',on); });
+      var ff=b.closest('.f-f'); if(ff&&ff.classList.contains('f-err')){ ff.classList.remove('f-err'); var m=ff.querySelector(':scope>.f-msg'); if(m) m.remove(); } return; }
+    if(b.hasAttribute('data-add')){ var k=b.getAttribute('data-add'); v[k].push({}); save(); draw();
+      var rows=box.querySelectorAll('[data-f="'+k+'"] .f-row'), last=rows[rows.length-1]; if(last){ last.scrollIntoView({block:'start'}); var inp=last.querySelector('input,textarea'); if(inp) inp.focus({preventScroll:true}); } return; }
+    if(b.hasAttribute('data-del')){ if(!b.hasAttribute('data-sure')){ b.setAttribute('data-sure',''); b.textContent='Точно удалить?'; return; }
+      var q=b.getAttribute('data-del').split('.'); v[q[0]].splice(+q[1],1); save(); if(tried) validate(); draw(); return; }
+    if(b.hasAttribute('data-reset')){ if(!b.hasAttribute('data-sure')){ b.setAttribute('data-sure',''); b.textContent='Точно очистить всё?'; return; }
+      v={}; try{localStorage.removeItem(KEY);}catch(e){} o.close(); form(id,ctx); return; }
+    if(b.hasAttribute('data-fgo')){ tried=true; validate(); draw();
+      if(Object.keys(E).length){ var f=box.querySelector('.f-err'); if(f) f.scrollIntoView({block:'center'}); return; }
+      summary(); return; }
+  });
+
+  /* ---------- итог ---------- */
+  function sumH(){
+    var x=F.out?F.out(v,H):'';
+    return '<div class="f-sum"><div class="f-sum-k">'+esc(ctx.kicker||'')+'</div><h2 class="f-sum-h">'+esc(nb(F.title))+'</h2>'+(v.proj?'<p class="f-sum-p">'+esc(nb(v.proj))+'</p>':'')+(x?'<p class="f-sum-x">'+esc(nb(x))+'</p>':'')+
+      F.sections.map(function(s,si){ var body=s.fields.map(function(f){
+        if(f.k==='proj') return '';
+        if(f.type==='rows'){ var rs=H.rows(f.k); if(!rs.length) return '';
+          return rs.map(function(r,i){ return '<div class="f-srow"><h4>'+esc(f.rowLabel)+' '+(i+1)+(r[f.cols[0].k]?' · '+esc(nb(r[f.cols[0].k])):'')+'</h4>'+f.cols.slice(1).map(function(c){ var t=r[c.k]; return t!=null&&String(t).trim()?'<div class="f-si"><span>'+esc(nb(c.label))+'</span><p>'+br(String(t)+(c.suf||''))+'</p></div>':''; }).join('')+'</div>'; }).join(''); }
+        if(f.type==='multi'){ var a=(v[f.k]||[]).concat(lines(v[f.k+'_own'])); return a.length?'<div class="f-si"><span>'+esc(nb(f.label))+'</span><ul>'+a.map(function(q){return '<li>'+esc(nb(q))+'</li>';}).join('')+'</ul></div>':''; }
+        var t=v[f.k]; return t!=null&&String(t).trim()?'<div class="f-si"><span>'+esc(nb(f.label))+'</span><p>'+br(t)+'</p></div>':''; }).join('');
+        return body?'<section class="f-ss"><h3>'+esc(s.h)+'</h3>'+body+'</section>':''; }).join('')+'</div>';
+  }
+  function sumT(){
+    var out=[F.title.toUpperCase()]; if(v.proj) out.push(v.proj); var x=F.out?F.out(v,H):''; if(x) out.push(x);
+    F.sections.forEach(function(s){ var b=[];
+      s.fields.forEach(function(f){ if(f.k==='proj') return;
+        if(f.type==='rows'){ H.rows(f.k).forEach(function(r,i){ b.push('\n'+f.rowLabel+' '+(i+1)+': '+(r[f.cols[0].k]||'')); f.cols.slice(1).forEach(function(c){ if(r[c.k]!=null&&String(r[c.k]).trim()) b.push(c.label+': '+r[c.k]+(c.suf||'')); }); }); return; }
+        if(f.type==='multi'){ var a=(v[f.k]||[]).concat(lines(v[f.k+'_own'])); if(a.length){ b.push('\n'+f.label+':'); a.forEach(function(q){ b.push('— '+q); }); } return; }
+        if(v[f.k]!=null&&String(v[f.k]).trim()) b.push(f.label+': '+v[f.k]); });
+      if(b.length) out.push('\n\n'+s.h.toUpperCase()+'\n'+b.join('\n')); });
+    return out.join('\n');
+  }
+  function copy(t,btn){
+    function ok(){ var o2=btn.textContent; btn.textContent='Скопировано'; setTimeout(function(){btn.textContent=o2;},1800); }
+    if(navigator.clipboard&&window.isSecureContext) navigator.clipboard.writeText(t).then(ok,fb); else fb();
+    function fb(){ var ta=document.createElement('textarea'); ta.value=t; ta.style.cssText='position:fixed;opacity:0'; document.body.appendChild(ta); ta.select(); try{document.execCommand('copy'); ok();}catch(e){} ta.remove(); }
+  }
+  function pdf(){
+    var pr=document.createElement('div'); pr.className='ucdt-print'; pr.innerHTML='<div class="ucdt-frame"></div>'+sumH();
+    document.body.appendChild(pr); document.documentElement.classList.add('ucdt-printing');
+    function done(){ pr.remove(); document.documentElement.classList.remove('ucdt-printing'); window.removeEventListener('afterprint',done); }
+    window.addEventListener('afterprint',done); setTimeout(function(){ window.print(); setTimeout(function(){ if(document.body.contains(pr)&&!matchMedia('print').matches) done(); },1500); },60);
+  }
+  function summary(){
+    var ws=Object.keys(W).filter(function(k){return W[k];}), done=localStorage.getItem(KEY+'-done');
+    box.innerHTML=top(o,ctx,'Готово')+'<h2 class="t-h">'+esc(nb(F.title))+'</h2><div class="t-bar"><i style="width:100%"></i></div>'+
+      (ws.length?'<div class="t-why f-ws"><strong>Можно усилить</strong>'+ws.slice(0,6).map(function(k){return '<span>'+esc(nb(W[k]))+'</span>';}).join('')+'</div>':'')+
+      '<div class="f-acts"><button class="k-btn" type="button" data-pdf>Сохранить PDF</button><button class="k-btn k-btn--ghost" type="button" data-copy>Скопировать текст</button><button class="k-btn k-btn--ghost" type="button" data-edit>Редактировать</button></div>'+
+      sumH()+
+      '<div class="c-foot"><span class="c-left" data-dl>'+(done?'Задание отмечено выполненным':'Проверьте итог и отметьте задание')+'</span><button class="k-btn" type="button" data-fin'+(done?' disabled':'')+'>'+(done?'Выполнено':'Отметить выполненным')+'</button></div>';
+    o.ov.scrollTop=0;
+    box.querySelector('[data-x]').onclick=o.close;
+    box.querySelector('[data-edit]').onclick=function(){ draw(); o.ov.scrollTop=0; };
+    box.querySelector('[data-copy]').onclick=function(){ copy(sumT(),this); };
+    box.querySelector('[data-pdf]').onclick=pdf;
+    box.querySelector('[data-fin]').onclick=function(){ if(ctx.onPass) ctx.onPass(); try{localStorage.setItem(KEY+'-done','1');}catch(e){}
+      var f=box.querySelector('.c-foot'); f.innerHTML='<span class="c-left">Готово. Задание отмечено выполненным.</span><button class="k-btn" type="button" data-x3>Вернуться на кафедру</button>'; f.querySelector('[data-x3]').onclick=o.close; };
+  }
+  draw(); return true;
+}
+
 window.UCDT={
   _q:QUIZ,
   has:function(id){ return !!QUIZ[id.replace(/^quiz:/,'')]; },
-  open:function(id,ctx){ var p=id.split(':'); if(p[0]==='quiz') return quiz(p[1],ctx||{}); if(p[0]==='check') return check(p[1],ctx||{}); return false; }
+  open:function(id,ctx){ var p=id.split(':'); if(p[0]==='quiz') return quiz(p[1],ctx||{}); if(p[0]==='check') return check(p[1],ctx||{}); if(p[0]==='form') return form(p[1],ctx||{}); return false; }
 };
 })();
