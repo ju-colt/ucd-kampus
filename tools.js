@@ -401,8 +401,157 @@ var CHECK={
 ]}
 };
 
+/* ================= ЦВЕТ И ШРИФТЫ: помощники ================= */
+var FONTS_GF=['Alegreya','Comfortaa','Cormorant Garamond','EB Garamond','Golos Text','IBM Plex Sans','IBM Plex Serif','Inter','JetBrains Mono','Literata','Lora','Manrope','Marck Script','Caveat','Merriweather','Montserrat','Noto Sans','Noto Serif','Nunito','Onest','Open Sans','Oswald','Playfair Display','Prata','PT Sans','PT Serif','Raleway','Roboto','Roboto Slab','Rubik','Spectral','Unbounded'];
+var FCLS=['Антиква','Современная антиква','Гротеск','Брусковый','Рукописный','Декоративный','Моноширинный','Готический'];
+var FCLS_D={'Антиква':'С засечками: авторитет, традиция, серьёзность. Университеты, издательства, банки.','Современная антиква':'Контрастные штрихи, изящная пластика: строгий, но модный акцент. Fashion, премиум, косметика.','Гротеск':'Без засечек: универсальный, нейтральный, удобный в цифре. IT, стартапы, образование.','Брусковый':'Прямоугольные засечки: мощь, устойчивость, основательность.','Рукописный':'Живой, личный, эмоциональный. Только для акцентов.','Декоративный':'Сам становится частью айдентики. Дозированно: афиши, фестивали.','Моноширинный':'Одинаковая ширина знаков: технологичность, точность, ассоциации с кодом.','Готический':'Торжественность и история. В современном дизайне — только акцент.'};
+function hexOf(s){ s=String(s||'').trim().replace(/^#/,''); if(/^[0-9a-f]{3}$/i.test(s)) s=s.replace(/(.)/g,'$1$1'); return /^[0-9a-f]{6}$/i.test(s)?'#'+s.toUpperCase():''; }
+function toRgb(h){ h=hexOf(h).slice(1); return [0,2,4].map(function(i){return parseInt(h.substr(i,2),16);}); }
+function lum(h){ return toRgb(h).map(function(c){ c/=255; return c<=.03928?c/12.92:Math.pow((c+.055)/1.055,2.4); }).reduce(function(s,c,i){return s+c*[.2126,.7152,.0722][i];},0); }
+function contrast(a,b){ var x=lum(a), y=lum(b); return (Math.max(x,y)+.05)/(Math.min(x,y)+.05); }
+function cmyk(rgb){ var r=rgb[0]/255,g=rgb[1]/255,b=rgb[2]/255,k=1-Math.max(r,g,b); if(k>=1) return [0,0,0,100]; return [(1-r-k)/(1-k),(1-g-k)/(1-k),(1-b-k)/(1-k),k].map(function(x){return Math.round(x*100);}); }
+function hsl(h){ var c=toRgb(h).map(function(x){return x/255;}), mx=Math.max.apply(0,c), mn=Math.min.apply(0,c), l=(mx+mn)/2, d=mx-mn, s=0, hu=0;
+  if(d){ s=d/(1-Math.abs(2*l-1)); hu=mx===c[0]?((c[1]-c[2])/d)%6:mx===c[1]?(c[2]-c[0])/d+2:(c[0]-c[1])/d+4; hu=(hu*60+360)%360; } return {h:hu,s:s,l:l}; }
+function cdist(a,b){ var d=Math.abs(a-b)%360; return d>180?360-d:d; }
+function detectScheme(list){
+  var hs=list.filter(function(x){return x.s>.15&&x.l>.08&&x.l<.94;}).map(function(x){return x.h;}).sort(function(a,b){return a-b;});
+  if(!hs.length) return {name:'',span:0,n:0};
+  var cl=[]; hs.forEach(function(h){ var c=cl.filter(function(c){return cdist(c,h)<=22;})[0]; if(c===undefined) cl.push(h); });
+  var gap=0; for(var i=0;i<hs.length;i++){ var nx=i===hs.length-1?hs[0]+360:hs[i+1]; gap=Math.max(gap,nx-hs[i]); } var span=hs.length>1?360-gap:0;
+  var n=cl.length, nm='';
+  if(span<=25) nm='Монохромная'; else if(span<=75) nm='Аналоговая';
+  else if(n===2&&Math.abs(cdist(cl[0],cl[1])-180)<=35) nm='Комплементарная';
+  else if(n===3){ var d=[cdist(cl[0],cl[1]),cdist(cl[1],cl[2]),cdist(cl[0],cl[2])];
+    if(d.every(function(x){return Math.abs(x-120)<=30;})) nm='Триадная';
+    else for(var j=0;j<3;j++){ var o=cl.filter(function(_,k){return k!==j;}); if(o.every(function(x){var q=cdist(cl[j],x); return q>=125&&q<=175;})&&cdist(o[0],o[1])<=75) nm='Сплит-комплементарная'; } }
+  else if(n===4&&cl.every(function(a){return cl.some(function(b){return Math.abs(cdist(a,b)-180)<=35;});})) nm='Тетрадная';
+  return {name:nm,span:span,n:n};
+}
+function palCols(v){ return (v.pal||[]).map(function(r,i){return {i:i,h:hexOf(r.h),n:r.n||'',r:r.r||'',m:r.m||''};}).filter(function(c){return c.h;}); }
+function palStrip(cs){ return '<div class="p-strip">'+cs.map(function(c){ var rgb=toRgb(c.h), k=cmyk(rgb); return '<div class="p-sw"><i style="background:'+c.h+'"></i><b>'+esc(c.n||c.r||'Цвет '+(c.i+1))+'</b><span>'+c.h+'</span><span>RGB '+rgb.join(' ')+'</span><span>CMYK '+k.join(' ')+'</span></div>'; }).join('')+'</div>'; }
+function palLive(v){
+  var cs=palCols(v); if(!cs.length) return '<p class="f-help">Введите коды цветов — здесь появятся цветовой круг, коды для печати и проверка контраста.</p>';
+  var hs=cs.map(function(c){var x=hsl(c.h); x.c=c; return x;}), ch=hs.filter(function(x){return x.s>.15&&x.l>.08&&x.l<.94;}), det=detectScheme(hs);
+  var wh='<div class="p-wheel"><div class="p-ring"></div>'+ch.map(function(x){ var a=x.h*Math.PI/180; return '<i style="left:'+(50+41*Math.sin(a)).toFixed(1)+'%;top:'+(50-41*Math.cos(a)).toFixed(1)+'%;background:'+x.c.h+'"></i>'; }).join('')+'</div>';
+  var dt=ch.length?(det.name?'По кругу похоже на схему: <b>'+det.name+'</b>':'Цвета не складываются в классическую схему — проверьте, так ли задумано'):'На круге пусто: в палитре только нейтральные цвета';
+  var mx='<p class="p-cap">Строка — фон, столбец — цвет текста</p><table class="p-mx"><tr><th></th>'+cs.map(function(c){return '<th><i style="background:'+c.h+'"></i></th>';}).join('')+'</tr>'+
+    cs.map(function(bg){ return '<tr><th><i style="background:'+bg.h+'"></i></th>'+cs.map(function(fg){ if(fg===bg) return '<td class="p-x"></td>'; var r=contrast(bg.h,fg.h), c=r>=4.5?'ok':r>=3?'big':'no';
+      return '<td class="p-'+c+'" style="background:'+bg.h+';color:'+fg.h+'"><b>Аа</b><span>'+r.toFixed(1).replace('.',',')+'</span></td>'; }).join('')+'</tr>'; }).join('')+'</table>';
+  return palStrip(cs)+'<div class="p-row">'+wh+'<div class="p-side"><p class="p-det">'+dt+'</p>'+mx+'<p class="p-leg"><span class="p-k ok"></span>4,5 и выше — для любого текста <span class="p-k big"></span>3–4,5 — только крупные заголовки <span class="p-k no"></span>ниже 3 — не для текста</p></div></div>'+
+    '<p class="f-help">CMYK посчитан приблизительно. Для печати уточните значения по профилю типографии.</p>';
+}
+function palSum(v){ var cs=palCols(v); if(!cs.length) return ''; var pr=[];
+  cs.forEach(function(a){ cs.forEach(function(b){ if(a.i<b.i){ var r=contrast(a.h,b.h); if(r>=4.5) pr.push('<li><i class="f-sw" style="background:'+a.h+'"></i><i class="f-sw" style="background:'+b.h+'"></i>'+esc(a.n||a.h)+' и '+esc(b.n||b.h)+' — '+r.toFixed(1).replace('.',',')+'</li>'); } }); });
+  return '<section class="f-ss"><h3>Палитра</h3>'+palStrip(cs)+(pr.length?'<div class="f-si"><span>Пары для текста, контраст от 4,5</span><ul class="p-pairs">'+pr.join('')+'</ul></div>':'')+'</section>'; }
+var GF_LOADED={};
+function fam(s){ return String(s||'').trim().replace(/\s+/g,' ').split(' ').map(function(w){return w?w.charAt(0).toUpperCase()+w.slice(1):w;}).join(' '); }
+var GF_OK={}; function loadGF(n){ if(!n||GF_LOADED[n]) return; if(!GF_OK[n]&&!FONTS_GF.some(function(x){return x.toLowerCase()===n.toLowerCase();})) return; n=FONTS_GF.filter(function(x){return x.toLowerCase()===n.toLowerCase();})[0]||n; GF_LOADED[n]=1; var l=document.createElement('link'); l.rel='stylesheet'; l.href='https://fonts.googleapis.com/css2?family='+encodeURIComponent(n).replace(/%20/g,'+')+'&display=swap'; document.head.appendChild(l); }
+function fstack(n,c){ var g={'Антиква':'Georgia,serif','Современная антиква':'Georgia,serif','Брусковый':'Georgia,serif','Гротеск':'Arial,sans-serif','Рукописный':'cursive','Декоративный':'fantasy','Моноширинный':'monospace','Готический':'serif'}[c]||'sans-serif'; return (n?"'"+n.replace(/'/g,'')+"',":'')+g; }
+function fontLive(v){
+  var a=fam(v.hf), b=fam(v.bf); loadGF(a); loadGF(b);
+  return '<div class="ft-prev"><div class="ft-k" style="font-family:'+esc(fstack(b,v.bc))+'">Превью пары</div><div class="ft-h" style="font-family:'+esc(fstack(a,v.hc))+'">'+esc(v.proj||'Название бренда')+'</div>'+
+    '<p class="ft-b" style="font-family:'+esc(fstack(b,v.bc))+'">Шрифт — это инструмент коммуникации: он помогает передать идею, создать атмосферу и поддержать ценности проекта. Съешь же ещё этих мягких французских булок да выпей чаю. 1234567890</p>'+
+    '<p class="ft-n">'+(a?'Заголовки: '+esc(a):'Заголовки: впишите шрифт')+' · '+(b?'Текст: '+esc(b):'Текст: впишите шрифт')+'</p></div>'+
+    '<p class="f-help">Если шрифта нет в Google Fonts, превью покажет системную замену — тогда проверьте пару в Figma.</p>';
+}
+
 /* ================= КОНСТРУКТОРЫ ================= */
 var FORM={
+'k2-1':{title:'Конструктор концепции',
+ lead:'Сначала много сырых идей без оценки, потом три разных направления, потом выбор и план мудборда. Концепция — это идея, из которой вырастает весь визуал, а не набор красивых картинок.',
+ sections:[
+ {h:'Опора', l:'Генерация креативных концепций', fields:[
+  {k:'proj',label:'Бренд',type:'text',req:1},
+  {k:'core',label:'Суть бренда в одной фразе',type:'text',req:1,ph:'Возьмите из платформы: миссия, позиционирование, роль'},
+  {k:'meth',label:'Какими методами генерировала идеи',type:'multi',req:1,opts:['Из жизни: наблюдение, журнал идей','Брейншторм, в том числе «плохих идей»','SCAMPER','Mind map','Ассоциации и метафоры','Изучение чужих работ']},
+  {k:'raw',label:'Сырые идеи: всё, что пришло, без оценки',type:'area',req:1,ph:'Каждая идея с новой строки. Минимум десять',help:'Ключ брейншторма — количество. Даже «плохие» идеи становятся плацдармом для сильных.'}
+ ]},
+ {h:'Три направления', l:'Ассоциации и метафоры', hint:'Три концепции должны быть по-настоящему разными: не «зелёная, светло-зелёная и тёмно-зелёная», а разные идеи и настроения.', fields:[
+  {k:'c',type:'rows',rowLabel:'Концепция',add:'концепцию',minRows:3,maxRows:3,cols:[
+   {k:'n',label:'Название концепции',type:'text',req:1,ph:'Академическая изысканность с оттенком благородства'},
+   {k:'i',label:'Идея: какой образ или метафора в основе',type:'area',req:1,min:10},
+   {k:'m',label:'Настроение и стиль',type:'text',req:1,ph:'Ар-деко, минимализм, винтаж, диджитал-брутализм…'},
+   {k:'col',label:'Цвета',type:'text',req:1},
+   {k:'f',label:'Шрифты',type:'text',req:1,ph:'Антиква с историей + спокойный гротеск'},
+   {k:'t',label:'Текстуры и материалы',type:'text'},
+   {k:'u',label:'Как концепция проявится на носителях',type:'area',req:1,min:6}]}
+ ]},
+ {h:'Выбор и мудборд', l:'Мудборд как инструмент визуализации', fields:[
+  {k:'pick',label:'Какую концепцию беру в работу и почему',type:'area',req:1,min:15},
+  {k:'mb',label:'План мудборда',type:'multi',req:1,all:1,opts:['Настроение и стиль: 6–10 изображений','Логотипы: 4–6 референсов с пояснением, что нравится','Шрифты: 2–3, какой основной, какой акцентный','Цвета: 3–6, включая нейтральные','Текстуры и материалы: 3–5','Носители: 4–6 примеров брендирования','Все изображения пронумерованы, под каждой категорией 2–3 предложения']}
+ ]}
+ ],
+ check:function(v,E,W,H){
+  var n=H.lines(v.raw).length; if(String(v.raw||'').trim()&&n<10) E['raw']='Пока '+n+' '+plural(n,'идея','идеи','идей')+'. Нужно минимум десять, каждая с новой строки.';
+  var rs=H.rows('c'), nm={}; rs.forEach(function(r,i){ var k=String(r.n||'').trim().toLowerCase(); if(k&&nm[k]) W['c.'+i+'.n']='Такое название уже есть — концепции должны отличаться.'; nm[k]=1; });
+  var cols=rs.map(function(r){return String(r.col||'').trim().toLowerCase();}).filter(Boolean); if(cols.length===3&&cols[0]===cols[1]&&cols[1]===cols[2]) W['c']='У всех трёх концепций одинаковые цвета. Разведите направления сильнее.';
+ }
+},
+
+'k2-2':{title:'Конструктор палитры',
+ lead:'Палитра строится вокруг смысла, а не «красивых цветов». Введите коды — конструктор сам покажет цвета на круге, посчитает RGB и CMYK и проверит, какие пары читаются.',
+ sections:[
+ {h:'Опора', l:'Подбор палитры для проекта', fields:[
+  {k:'proj',label:'Бренд',type:'text',req:1},
+  {k:'feel',label:'Какое ощущение должен передавать цвет',type:'area',req:1,min:6,help:'Пример из лекции: Foodsi строит палитру вокруг слова «свежий» — салатовый, жёлтый, приглушённый зелёный, чуть недозрелые оттенки.'},
+  {k:'scheme',label:'Цветовая схема',type:'choice',req:1,opts:['Монохромная','Аналоговая','Комплементарная','Сплит-комплементарная','Триадная','Тетрадная'],desc:{
+   'Монохромная':'Светлые и тёмные версии одного цвета. Чисто, элегантно, внимание уходит на формы и текстуры.',
+   'Аналоговая':'Соседние цвета на круге. Плавные переходы, гармония, устойчивое впечатление.',
+   'Комплементарная':'Два противоположных цвета. Яркий контраст и динамика, но нужен баланс, иначе слишком резко.',
+   'Сплит-комплементарная':'Основной цвет и два соседа его противоположного. Контраст мягче, чем у комплементарной.',
+   'Триадная':'Три цвета на равном расстоянии по кругу. Баланс и разнообразие без чрезмерной контрастности.',
+   'Тетрадная':'Четыре цвета прямоугольником или квадратом. Много оттенков, нужна аккуратность в пропорциях.'}}
+ ]},
+ {h:'Цвета', l:'Теория цвета и психология цвета', hint:'От трёх до шести цветов, включая нейтральные. Чистые первичные цвета в дизайне почти не используют — они звучат резко и просто.', live:function(v,H){return palLive(v);}, fields:[
+  {k:'pal',type:'rows',rowLabel:'Цвет',add:'цвет',minRows:3,maxRows:6,cols:[
+   {k:'h',label:'Код цвета',type:'color',req:1},
+   {k:'n',label:'Название',type:'text',ph:'Бутылочный зелёный'},
+   {k:'r',label:'Роль',type:'choice',req:1,opts:['Основной','Дополнительный','Акцентный','Фон','Текст']},
+   {k:'m',label:'Что передаёт',type:'text',req:1,ph:'Глубина, знание, спокойствие'}]}
+ ]},
+ {h:'Вывод', l:'Сервисы для работы с цветом', fields:[
+  {k:'why',label:'Почему эта палитра работает на бренд и аудиторию',type:'area',req:1,min:12}
+ ]}
+ ],
+ check:function(v,E,W,H){
+  var cs=[]; (v.pal||[]).forEach(function(r,i){ if(!filled(r)) return; var h=hexOf(r.h); if(h) cs.push({h:h,r:r.r,i:i}); });
+  var best=0; cs.forEach(function(a){ cs.forEach(function(b){ if(a!==b) best=Math.max(best,contrast(a.h,b.h)); }); });
+  if(cs.length>=2&&best<4.5) E['pal']='Ни одна пара не даёт контраст 4,5 — текст будет плохо читаться. Добавьте светлый или тёмный нейтральный цвет.';
+  else if(cs.length>=3&&!cs.some(function(c){return c.r==='Основной';})) E['pal']='Отметьте, какой цвет основной.';
+  var seen={}; cs.forEach(function(c){ if(['#FF0000','#0000FF','#FFFF00','#00FF00','#FF00FF','#00FFFF'].indexOf(c.h)>-1) W['pal.'+c.i+'.h']='Чистый цвет прямо из круга звучит резко. Приглушите или сместите оттенок.'; if(seen[c.h]) W['pal.'+c.i+'.h']='Этот цвет уже есть в палитре.'; seen[c.h]=1; });
+  var det=detectScheme(cs.map(function(c){return hsl(c.h);}));
+  if(v.scheme&&det.name&&det.name!==v.scheme&&!(v.scheme==='Монохромная'&&det.name==='Аналоговая'&&det.span<=40)) W['scheme']='По кругу палитра похожа на «'+det.name+'», а выбрана «'+v.scheme+'». Проверьте цвета или поменяйте схему.';
+ },
+ sumTop:function(v){ return palSum(v); }
+},
+
+'k2-3':{title:'Конструктор шрифтовой пары',
+ lead:'Шрифт — инструмент коммуникации. Пара подходит, если совпадают хотя бы два критерия из трёх: контраст, настроение и цель, родство. Превью покажет пару вживую.',
+ sections:[
+ {h:'Опора', l:'Оценка и подбор шрифтов', fields:[
+  {k:'proj',label:'Бренд',type:'text',req:1},
+  {k:'feel',label:'Что должен почувствовать читатель',type:'area',req:1,min:6,ph:'Надёжность и уважение к традиции, но без пыли'},
+  {k:'aud',label:'Для кого продукт',type:'text',req:1}
+ ]},
+ {h:'Пара', l:'Типографика: основы и классификация', hint:'Впишите названия шрифтов. Если шрифт есть в Google Fonts, превью покажет его сразу. Не забудьте, что нужна кириллица.', live:function(v){return fontLive(v);}, fields:[
+  {k:'hf',label:'Шрифт заголовков',type:'text',req:1,list:FONTS_GF,ph:'Например, Cormorant Garamond'},
+  {k:'hc',label:'Его класс',type:'choice',req:1,opts:FCLS,desc:FCLS_D},
+  {k:'bf',label:'Шрифт основного текста',type:'text',req:1,list:FONTS_GF,ph:'Например, Manrope'},
+  {k:'bc',label:'Его класс',type:'choice',req:1,opts:FCLS,desc:FCLS_D}
+ ]},
+ {h:'Проверка пары', l:'Оценка и подбор шрифтов', fields:[
+  {k:'crit',label:'Какие критерии совпали',type:'multi',req:1,opts:['Контраст: есть различие в гарнитурах, начертаниях или размерах','Настроение и цель: оба шрифта работают на характер бренда','Родство: при наложении одинакового слова совпадают высота и ритм']},
+  {k:'cl',label:'Чек-лист перед проектом',type:'multi',req:1,all:1,opts:['Оба шрифта поддерживают кириллицу','Читается и на афише, и на экране телефона','Основной текст 14–18 px, заголовки от 20 px','В проекте не больше 2–3 гарнитур','Попробовала пару в макетах: пост, упаковка, сайт','Проверила лицензию: шрифт можно использовать в коммерции']},
+  {k:'why',label:'Почему эта пара: что почувствует читатель и как это совпадает с целями бренда',type:'area',req:1,min:15}
+ ]}
+ ],
+ check:function(v,E,W,H){
+  var n=(v.crit||[]).length; if(n===1) E['crit']='Совпал только один критерий. Пара подходит, если совпадают хотя бы два из трёх — попробуйте другое сочетание.';
+  if(['Рукописный','Декоративный','Готический'].indexOf(v.bc)>-1) W['bc']='Сложночитаемые гарнитуры уместны только в акцентах, не для основного текста.';
+  if(fam(v.hf)&&fam(v.hf).toLowerCase()===fam(v.bf).toLowerCase()) W['bf']='Одна гарнитура на всё — тогда контраст стройте начертаниями и размерами.';
+ }
+},
+
 'k1-1':{title:'Практика: разбор бренда',
  lead:'Учимся наблюдать и считывать смыслы в айдентике вокруг. Возьмите три бренда, которые вам близки: лучше не гигантов, а локальные проекты — кафе, студии, магазины, небольшие онлайн-бренды.',
  sections:[
@@ -771,6 +920,27 @@ var CSS="#ucd-k .t-ov{position:fixed;inset:0;z-index:9990;background:var(--green
 "html.ucdt-printing body>*:not(.ucdt-print){display:none!important}html.ucdt-printing .ucdt-print{display:block!important;font-family:'Steppe',Arial,sans-serif;color:#EDEDED;background:#283224;padding:16mm 18mm;-webkit-box-decoration-break:clone;box-decoration-break:clone}"+
 ".ucdt-print .ucdt-frame{position:fixed;inset:7mm;border:1px solid #A58350;outline:1px solid rgba(165,131,80,.4);outline-offset:-3mm;pointer-events:none}.ucdt-print .f-sum{border:0;padding:0;margin:0}.ucdt-print .f-srow,.ucdt-print .f-si{break-inside:avoid}.ucdt-print .f-ss h3{break-after:avoid}}"+
 "@media(max-width:600px){#ucd-k .f-row{padding:14px 12px 2px}#ucd-k .f-acts .k-btn{flex:1 1 100%;justify-content:center}.f-sum .f-sum-h{font-size:30px}}"+
+"#ucd-k .f-col{display:flex;gap:10px;align-items:stretch;max-width:260px}#ucd-k .f-col input[type=color]{flex:0 0 52px;height:48px;padding:3px;border:1px solid rgba(165,131,80,.55);background:rgba(0,0,0,.18);cursor:pointer}#ucd-k .f-col .f-in{text-transform:uppercase;letter-spacing:.04em}"+
+"#ucd-k .f-live{margin:8px 0 24px}#ucd-k .p-strip,.f-sum .p-strip{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:0 0 20px}"+
+".p-sw{border:1px solid rgba(165,131,80,.4);font-size:12.5px;line-height:1.45;color:rgba(237,237,237,.75);break-inside:avoid}.p-sw i{display:block;height:64px;border-bottom:1px solid rgba(165,131,80,.4)}.p-sw b{display:block;font-weight:500;font-size:14px;color:#EDEDED;padding:8px 10px 2px}.p-sw span{display:block;padding:0 10px}.p-sw span:last-child{padding-bottom:10px}"+
+"#ucd-k .p-row{display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap}#ucd-k .p-wheel{position:relative;flex:0 0 150px;height:150px}#ucd-k .p-ring{position:absolute;inset:0;border-radius:50%;background:conic-gradient(#f33,#ff3,#3f3,#3ff,#33f,#f3f,#f33);-webkit-mask:radial-gradient(circle,transparent 52%,#000 53%);mask:radial-gradient(circle,transparent 52%,#000 53%);opacity:.55}"+
+"#ucd-k .p-wheel i{position:absolute;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;border:2px solid #EDEDED;box-shadow:0 0 0 1px rgba(0,0,0,.4)}#ucd-k .p-side{flex:1 1 260px;min-width:0}#ucd-k .p-det{font-size:15px;margin:0 0 12px;color:var(--milk)}#ucd-k .p-det b{font-weight:500;color:var(--gold2)}"+
+"#ucd-k .p-mx{border-collapse:collapse;margin:0 0 10px}#ucd-k .p-cap{font-size:13px;color:rgba(237,237,237,.55);margin:0 0 6px}#ucd-k .p-mx th{padding:3px}#ucd-k .p-mx th i{display:block;width:22px;height:22px;border:1px solid rgba(237,237,237,.3);margin:auto}"+
+"#ucd-k .p-mx td{width:52px;height:46px;text-align:center;position:relative;border:1px solid rgba(40,50,36,.6);font-size:18px}#ucd-k .p-mx td b{font-weight:500}#ucd-k .p-mx td span{position:absolute;right:2px;bottom:2px;font-size:10px;line-height:1;padding:2px 3px;background:rgba(0,0,0,.6);color:#EDEDED}"+
+"#ucd-k .p-mx td.p-ok span{background:#4f7a3d}#ucd-k .p-mx td.p-big span{background:#8a6d2f}#ucd-k .p-mx td.p-no span{background:#8b3d2e}#ucd-k .p-mx td.p-x{background:rgba(0,0,0,.25)}"+
+"#ucd-k .p-leg{font-size:13px;color:rgba(237,237,237,.65);line-height:1.8}#ucd-k .p-k{display:inline-block;width:10px;height:10px;margin:0 6px 0 10px;vertical-align:middle}#ucd-k .p-k:first-child{margin-left:0}#ucd-k .p-k.ok{background:#4f7a3d}#ucd-k .p-k.big{background:#8a6d2f}#ucd-k .p-k.no{background:#8b3d2e}"+
+".f-sw{display:inline-block;width:14px;height:14px;vertical-align:-2px;margin-right:8px;border:1px solid rgba(237,237,237,.35)}.f-sum .p-pairs{list-style:none;padding:0}.f-sum .p-pairs li{margin:6px 0}"+
+"#ucd-k .ft-prev{background:var(--paper);color:#2b2620;padding:clamp(18px,4vw,32px);margin:0 0 8px}#ucd-k .ft-k{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:#8a6d3f;margin-bottom:10px}#ucd-k .ft-h{font-size:clamp(30px,6vw,46px);line-height:1.1;margin:0 0 14px;color:#283224;word-break:break-word}"+
+"#ucd-k .ft-b{font-size:16px;line-height:1.6;margin:0 0 14px;max-width:560px}#ucd-k .ft-n{font-family:var(--sans);font-size:13px;color:#8a7d6c;margin:0}"+
+"#ucd-k .g-menu{display:grid;gap:12px;margin:0 0 32px}#ucd-k .g-card{text-align:left;background:rgba(237,237,237,.04);border:1px solid rgba(165,131,80,.55);color:var(--milk);padding:20px 22px;cursor:pointer;display:grid;gap:4px;font:inherit;transition:background .2s,border-color .2s}"+
+"#ucd-k .g-card:hover{background:rgba(165,131,80,.12);border-color:var(--gold)}#ucd-k .g-card.done{border-color:var(--gold)}#ucd-k .g-t{font-family:var(--serif);font-size:30px;line-height:1.1;-webkit-text-stroke:.8px currentColor}#ucd-k .g-d{font-size:15px;color:rgba(237,237,237,.8)}#ucd-k .g-s{font-size:13px;color:var(--gold2);margin-top:4px}"+
+"#ucd-k .g-ok{color:var(--gold2);margin:0 0 28px}#ucd-k .g-ext{display:block;color:var(--milk);padding:10px 0;border-bottom:1px solid rgba(165,131,80,.25);text-decoration:none}#ucd-k .g-ext:hover{color:var(--gold2)}#ucd-k .g-ext:after{content:' ↗';color:var(--gold2)}"+
+"#ucd-k .g-opts{display:grid;gap:12px;margin:0 0 24px}#ucd-k .g-kern,#ucd-k .g-hier{grid-template-columns:1fr 1fr}#ucd-k .g-opt{position:relative;width:100%;background:rgba(237,237,237,.04);border:1px solid rgba(165,131,80,.55);color:var(--milk);font:inherit;padding:44px 16px 24px;cursor:pointer;display:flex;justify-content:center;align-items:center;transition:background .2s,border-color .2s}"+
+"#ucd-k .g-opt>b{position:absolute;left:12px;top:12px;font-weight:400;width:26px;height:26px;border:1px solid var(--gold);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--gold2)}"+
+"#ucd-k .g-opt:hover:not([disabled]){border-color:var(--gold);background:rgba(165,131,80,.1)}#ucd-k .g-opt[disabled]{cursor:default}#ucd-k .g-opt.ok{border-color:#8fb07a;background:rgba(143,176,122,.14)}#ucd-k .g-opt.no{border-color:#c98a6a;background:rgba(201,138,106,.12)}"+
+"#ucd-k .g-word{font-family:var(--sans);font-weight:500;font-size:clamp(32px,9vw,46px);letter-spacing:.04em;font-kerning:normal;white-space:nowrap}#ucd-k .g-err .g-opt{justify-content:flex-start;padding:16px 16px 16px 54px}#ucd-k .g-err .g-opt>b{top:50%;margin-top:-13px}"+
+"#ucd-k .g-line{font-size:clamp(17px,3vw,21px);white-space:pre-wrap;text-align:left}#ucd-k .g-hier .g-opt{padding:44px 12px 14px;align-items:stretch}#ucd-k .g-cardui{background:var(--paper);text-align:left;width:100%;font-family:var(--sans)}#ucd-k .g-cardui p{font-family:var(--sans)}#ucd-k .g-btnui{display:inline-block;background:#283224;color:#EDEDED}"+
+"@media(max-width:600px){#ucd-k .g-kern,#ucd-k .g-hier{grid-template-columns:1fr}#ucd-k .p-mx td{width:40px;height:40px;font-size:15px}#ucd-k .p-wheel{flex-basis:120px;height:120px}}"+
 "@media(max-width:600px){#ucd-k .c-foot .k-btn{width:100%;justify-content:center}}";
 
 function el(h){var d=document.createElement('div'); d.innerHTML=h; return d.firstChild;}
@@ -791,8 +961,8 @@ function overlay(ctx){
   document.addEventListener('keydown',onKey);
   return {box:ov.firstChild, ov:ov, close:function(){document.removeEventListener('keydown',onKey); close();}};
 }
-function top(o,ctx,right){
-  return '<div class="t-top"><button class="t-back" type="button" data-x>←&nbsp;К кафедре</button><span class="t-cnt">'+(right||'')+'</span></div>'+
+function top(o,ctx,right,back){
+  return '<div class="t-top"><button class="t-back" type="button" data-x>←&nbsp;'+(back||'К кафедре')+'</button><span class="t-cnt">'+(right||'')+'</span></div>'+
     '<div class="t-kick">'+esc(ctx.kicker||'')+'</div>';
 }
 
@@ -892,7 +1062,8 @@ function form(id,ctx){
   function fld(f,p,optSec){
     var val=getp(p), e=E[p], w=W[p], h='';
     var lab='<span class="f-lab">'+esc(nb(f.label||''))+(!f.req&&!optSec&&f.type!=='multi'?' <i>по желанию</i>':'')+'</span>';
-    if(f.type==='text') h='<input class="f-in" type="text" data-p="'+p+'" value="'+esc(val||'')+'" placeholder="'+esc(f.ph||'')+'">';
+    if(f.type==='text') h='<input class="f-in" type="text" data-p="'+p+'" value="'+esc(val||'')+'" placeholder="'+esc(f.ph||'')+'"'+(f.list?' list="dl-'+f.k+'" autocomplete="off"':'')+'>'+(f.list?'<datalist id="dl-'+f.k+'">'+f.list.map(function(x){return '<option value="'+esc(x)+'">';}).join('')+'</datalist>':'');
+    else if(f.type==='color'){ var hx=hexOf(val); h='<span class="f-col"><input type="color" data-p="'+p+'" value="'+(hx?hx.toLowerCase():'#cccccc')+'" aria-label="Выбрать цвет"><input class="f-in" type="text" data-p="'+p+'" value="'+esc(val||'')+'" placeholder="#A58350" maxlength="7" spellcheck="false" autocomplete="off"></span>'; }
     else if(f.type==='num') h='<span class="f-num"><input class="f-in" type="number" inputmode="decimal" min="0" max="100" data-p="'+p+'" value="'+esc(val||'')+'">'+(f.suf?'<b>'+f.suf+'</b>':'')+'</span>';
     else if(f.type==='area') h='<textarea class="f-in f-ta" rows="3" data-p="'+p+'" placeholder="'+esc(f.ph||'')+'">'+esc(val||'')+'</textarea>';
     else if(f.type==='choice') h='<div class="f-pills" role="radiogroup">'+f.opts.map(function(op){ return '<button type="button" role="radio" aria-checked="'+(val===op)+'" class="f-pill'+(val===op?' on':'')+'" data-c="'+p+'" data-v="'+esc(op)+'">'+esc(op)+'</button>'; }).join('')+'</div>'+(f.desc?'<span class="f-desc">'+(val&&f.desc[val]?esc(nb(f.desc[val])):'')+'</span>':'');
@@ -916,10 +1087,11 @@ function form(id,ctx){
       F.sections.map(function(s,si){ return '<section class="c-grp f-sec" data-s="'+si+'"><h3>'+(si+1)+'. '+esc(s.h)+(s.opt?' <i class="f-opt">можно заполнить позже</i>':'')+'</h3>'+
         (s.l?'<p class="c-src">Лекция: '+lk(ctx,s.l,'«'+esc(s.l)+'»')+'</p>':'')+(s.hint?'<p class="f-hint">'+esc(nb(s.hint))+'</p>':'')+
         (E['§'+si]?'<p class="f-msg f-err">'+esc(nb(E['§'+si]))+'</p>':'')+
-        s.fields.map(function(f){ return f.type==='rows'?rowsH(f,s.opt):fld(f,f.k,s.opt); }).join('')+'</section>'; }).join('')+
+        s.fields.map(function(f){ return f.type==='rows'?rowsH(f,s.opt):fld(f,f.k,s.opt); }).join('')+(s.live?'<div class="f-live" data-live="'+si+'">'+s.live(v,H)+'</div>':'')+'</section>'; }).join('')+
       '<div class="c-foot"><span class="c-left" data-left>'+(tried?status():'Ответы сохраняются сами')+'</span><button class="c-reset" type="button" data-reset>Очистить</button><button class="k-btn" type="button" data-fgo>Проверить и собрать</button></div>';
     o.ov.scrollTop=y; prog();
   }
+  var lt; function liveUpd(){ clearTimeout(lt); lt=setTimeout(function(){ [].forEach.call(box.querySelectorAll('[data-live]'),function(d){ var s=F.sections[+d.getAttribute('data-live')]; if(s&&s.live) d.innerHTML=s.live(v,H); }); },200); }
   function status(){ var n=Object.keys(E).length; return n?('Осталось исправить: '+n):'Всё заполнено'; }
   function prog(){ var t=0,d=0; F.sections.forEach(function(s){ if(s.opt) return; s.fields.forEach(function(f){
       if(f.type==='rows'){ var rs=H.rows(f.k); for(var i=0;i<Math.max(f.minRows||1,rs.length);i++) f.cols.forEach(function(c){ if(c.req){ t++; var r=rs[i]; if(r&&r[c.k]!=null&&String(r[c.k]).trim()) d++; } }); }
@@ -932,6 +1104,7 @@ function form(id,ctx){
     var s=val==null?'':String(val).trim();
     if(f.req&&!s){ if(!soft) E[p]=f.type==='choice'?'Выберите вариант':'Заполните поле'; return; }
     if(s&&f.min&&words(s)<f.min) T[p]='Слишком коротко: '+words(s)+' '+plural(words(s),'слово','слова','слов')+', нужно от '+f.min+'. Раскройте мысль.';
+    if(s&&f.type==='color'&&!hexOf(s)) T[p]='Нужен код цвета вида #A58350';
     if(s&&f.type==='num'&&(isNaN(+s)||+s<0||+s>100)) T[p]='Нужно число от 0 до 100';
     if(s&&(f.type==='text'||f.type==='area')&&!T[p]){ var st=stock(s); if(st) W[p]='Штамп «'+st+'»: так пишут все. Замените конкретикой: чем именно, для кого, почему.'; }
   }
@@ -947,15 +1120,16 @@ function form(id,ctx){
   }
 
   box.addEventListener('input',function(e){ var t=e.target, p=t.getAttribute('data-p'); if(!p) return;
-    setp(p,t.value); save(); prog();
+    setp(p,t.value); save(); prog(); liveUpd();
+    if(t.parentNode.classList.contains('f-col')){ [].forEach.call(t.parentNode.querySelectorAll('input'),function(x){ if(x===t) return; if(x.type==='color'){ var hx=hexOf(t.value); if(hx) x.value=hx.toLowerCase(); } else x.value=t.value.toUpperCase(); }); }
     var ff=t.closest('.f-f'); if(ff&&ff.classList.contains('f-err')&&ff.getAttribute('data-f')===p){ ff.classList.remove('f-err'); var m=ff.querySelector(':scope>.f-msg'); if(m) m.remove(); } });
-  box.addEventListener('change',function(e){ var t=e.target, p=t.getAttribute('data-m'); if(!p) return;
-    var a=(v[p]||[]).slice(), i=a.indexOf(t.value); if(t.checked&&i<0) a.push(t.value); if(!t.checked&&i>-1) a.splice(i,1); v[p]=a; save(); prog(); });
+  box.addEventListener('change',function(e){ var t=e.target; if(t.getAttribute('data-p')&&t.type==='text'&&t.list){ GF_OK[fam(t.value)]=1; liveUpd(); return; } var p=t.getAttribute('data-m'); if(!p) return;
+    var a=(v[p]||[]).slice(), i=a.indexOf(t.value); if(t.checked&&i<0) a.push(t.value); if(!t.checked&&i>-1) a.splice(i,1); v[p]=a; save(); prog(); liveUpd(); });
   box.addEventListener('click',function(e){
     var b=e.target.closest('button'); if(!b||!box.contains(b)) return;
     if(b.hasAttribute('data-x')) return o.close();
     var p=b.getAttribute('data-c');
-    if(p){ var val=b.getAttribute('data-v'); val=getp(p)===val?'':val; setp(p,val); save(); prog();
+    if(p){ var val=b.getAttribute('data-v'); val=getp(p)===val?'':val; setp(p,val); save(); prog(); liveUpd();
       [].forEach.call(b.parentNode.children,function(x){ var on=x.getAttribute('data-v')===val; x.classList.toggle('on',on); x.setAttribute('aria-checked',on); });
       var dd=b.parentNode.nextElementSibling; if(dd&&dd.classList.contains('f-desc')){ var fd=findF(p); dd.innerHTML=fd&&fd.desc&&fd.desc[val]?esc(nb(fd.desc[val])):''; }
       var ff=b.closest('.f-f'); if(ff&&ff.classList.contains('f-err')){ ff.classList.remove('f-err'); var m=ff.querySelector(':scope>.f-msg'); if(m) m.remove(); } return; }
@@ -973,11 +1147,11 @@ function form(id,ctx){
   /* ---------- итог ---------- */
   function sumH(){
     var x=F.out?F.out(v,H):'';
-    return '<div class="f-sum"><div class="f-sum-k">'+esc(ctx.kicker||'')+'</div><h2 class="f-sum-h">'+esc(nb(F.title))+'</h2>'+(v.proj?'<p class="f-sum-p">'+esc(nb(v.proj))+'</p>':'')+(x?'<p class="f-sum-x">'+esc(nb(x))+'</p>':'')+
+    return '<div class="f-sum"><div class="f-sum-k">'+esc(ctx.kicker||'')+'</div><h2 class="f-sum-h">'+esc(nb(F.title))+'</h2>'+(v.proj?'<p class="f-sum-p">'+esc(nb(v.proj))+'</p>':'')+(x?'<p class="f-sum-x">'+esc(nb(x))+'</p>':'')+(F.sumTop?F.sumTop(v,H):'')+
       F.sections.map(function(s,si){ var body=s.fields.map(function(f){
         if(f.k==='proj') return '';
         if(f.type==='rows'){ var rs=H.rows(f.k); if(!rs.length) return '';
-          return rs.map(function(r,i){ return '<div class="f-srow"><h4>'+esc(f.rowLabel)+' '+(i+1)+(r[f.cols[0].k]?' · '+esc(nb(r[f.cols[0].k])):'')+'</h4>'+f.cols.slice(1).map(function(c){ var t=r[c.k]; return t!=null&&String(t).trim()?'<div class="f-si"><span>'+esc(nb(c.label))+'</span><p>'+br(String(t)+(c.suf||''))+'</p></div>':''; }).join('')+'</div>'; }).join(''); }
+          return rs.map(function(r,i){ return '<div class="f-srow"><h4>'+esc(f.rowLabel)+' '+(i+1)+(r[f.cols[0].k]?' · '+esc(nb(r[f.cols[0].k])):'')+'</h4>'+f.cols.slice(1).map(function(c){ var t=r[c.k]; return t!=null&&String(t).trim()?'<div class="f-si"><span>'+esc(nb(c.label))+'</span><p>'+(c.type==='color'&&hexOf(t)?'<i class="f-sw" style="background:'+hexOf(t)+'"></i>'+hexOf(t):br(String(t)+(c.suf||'')))+'</p></div>':''; }).join('')+'</div>'; }).join(''); }
         if(f.type==='multi'){ var a=(v[f.k]||[]).concat(lines(v[f.k+'_own'])); return a.length?'<div class="f-si"><span>'+esc(nb(f.label))+'</span><ul>'+a.map(function(q){return '<li>'+esc(nb(q))+'</li>';}).join('')+'</ul></div>':''; }
         var t=v[f.k]; return t!=null&&String(t).trim()?'<div class="f-si"><span>'+esc(nb(f.label))+'</span><p>'+br(t)+'</p></div>':''; }).join('');
         return body?'<section class="f-ss"><h3>'+esc(s.h)+'</h3>'+body+'</section>':''; }).join('')+'</div>';
@@ -1021,9 +1195,80 @@ function form(id,ctx){
   draw(); return true;
 }
 
+
+/* ================= ТРЕНАЖЁРЫ ================= */
+var KERN_W=['ТАВРИДА','КУВШИН','АВТОР','ЛАВАНДА','ГАРМОНИЯ','ЯТАГАН','ВОЛНА','РУКОПИСЬ','ТАЙНА','АТЛАС','ОАЗИС','СЛОВО','ПАРУС','КАЛЛИГРАФИЯ','ФИНИК','ХИКМА','БАРХАТ','ЛАТУНЬ'];
+var HIER_C=[{k:'Мастер-класс',t:'Каллиграфия для начинающих',b:'Три занятия по субботам. Перья, тушь и бумага включены в стоимость.',btn:'Записаться'},{k:'Новинка',t:'Мармелад без желатина',b:'На пектине, с натуральными соками. Подходит детям и тем, кто следит за составом.',btn:'Попробовать'},{k:'Курс',t:'Основы брендинга',b:'Девять кафедр: от стратегии до упаковки. Учимся в своём темпе, с куратором.',btn:'Узнать больше'},{k:'Книга месяца',t:'Сад праведных',b:'Новое издание с комментариями и указателем. Твёрдый переплёт, 640 страниц.',btn:'Заказать'},{k:'Кофейня',t:'Завтраки весь день',b:'Сырники, шакшука и свежая выпечка. С восьми утра до закрытия.',btn:'Смотреть меню'},{k:'Студия',t:'Айдентика под ключ',b:'Стратегия, логотип, фирменный стиль и гайдлайн. Срок — от шести недель.',btn:'Обсудить проект'}];
+var HIER_BAD={flat:'Всё одного размера и веса — глазу не за что зацепиться, непонятно, что главное.',inv:'Основной текст крупнее и жирнее заголовка — иерархия перевёрнута.',comp:'Заголовок, текст и кнопка одинаково громкие — элементы спорят за внимание.',crowd:'Нет воздуха: строки и блоки слиплись, текст тяжело читать.'};
+var TYPO_E=[
+ {bad:'Знание - сила.',good:'Знание — сила.',why:'Дефис вместо тире. Между словами ставится длинное тире с пробелами.'},
+ {bad:'Москва—столица России',good:'Москва — столица России',why:'Тире в русском тексте отбивается пробелами с обеих сторон.'},
+ {bad:'Бренд "Сафия" запускает линейку',good:'Бренд «Сафия» запускает линейку',why:'В русском тексте основные кавычки — «ёлочки», а не "лапки".'},
+ {bad:'Мармелад , пастила и зефир',good:'Мармелад, пастила и зефир',why:'Перед запятой пробел не ставится.'},
+ {bad:'Чай,кофе и сладости',good:'Чай, кофе и сладости',why:'После запятой нужен пробел.'},
+ {bad:'Запись  открыта до пятницы',good:'Запись открыта до пятницы',why:'Двойной пробел между словами.'},
+ {bad:'Занятие длится 40-50 минут',good:'Занятие длится 40–50 минут',why:'В диапазонах чисел ставится короткое тире, а не дефис.'},
+ {bad:'Работаем 9:00-18:00',good:'Работаем 9:00–18:00',why:'Диапазон времени — через короткое тире.'},
+ {bad:'Заказ No 15 готов',good:'Заказ № 15 готов',why:'Для номера в русском тексте есть знак «№».'},
+ {bad:'Открыто с 9 утра.Без выходных.',good:'Открыто с 9 утра. Без выходных.',why:'После точки нужен пробел.'},
+ {bad:'Скидки на всё!!!',good:'Скидки на всё',why:'Три восклицательных знака — крик, а не типографика.'},
+ {bad:'Новый поток стартует 10 марта .',good:'Новый поток стартует 10 марта.',why:'Перед точкой пробел не ставится.'},
+ {bad:'Итоги года ( кратко )',good:'Итоги года (кратко)',why:'Внутри скобок пробелы не ставятся.'},
+ {bad:'Вопрос:как выбрать шрифт?',good:'Вопрос: как выбрать шрифт?',why:'После двоеточия нужен пробел.'}];
+var GAMES=[{id:'kern',t:'Кернинг',d:'Где расстояния между буквами ровнее?'},{id:'hier',t:'Иерархия',d:'Где сразу понятно, что главное?'},{id:'err',t:'Найди ошибку',d:'В какой строке типографская ошибка?'}];
+function game(id,ctx){
+  var KEY='ucdt-game-'+id, best={}; try{best=JSON.parse(localStorage.getItem(KEY))||{};}catch(e){}
+  var o=overlay(ctx), box=o.box, ROUNDS=10, PASS=7;
+  function allPass(){ return GAMES.every(function(g){return (best[g.id]||0)>=PASS;}); }
+  function menu(){
+    box.innerHTML=top(o,ctx,'Тренажёры')+'<h2 class="t-h">Тренажёры типографики</h2><div class="t-bar"><i style="width:'+(GAMES.filter(function(g){return (best[g.id]||0)>=PASS;}).length/3*100)+'%"></i></div>'+
+      '<p class="c-lead">Три коротких игры по десять раундов. Задание засчитается, когда в каждой наберёте от '+PASS+' из '+ROUNDS+'.</p>'+
+      '<div class="g-menu">'+GAMES.map(function(g){ var b=best[g.id]; return '<button type="button" class="g-card'+(b>=PASS?' done':'')+'" data-g="'+g.id+'"><span class="g-t">'+g.t+'</span><span class="g-d">'+esc(nb(g.d))+'</span><span class="g-s">'+(b!=null?'Лучший результат: '+b+' из '+ROUNDS+(b>=PASS?' ✓':''):'Ещё не играли')+'</span></button>'; }).join('')+'</div>'+
+      (allPass()?'<p class="g-ok">Все три тренажёра пройдены. Задание отмечено выполненным.</p>':'')+
+      '<section class="c-grp g-more"><h3>Ещё тренажёры</h3><p class="c-src">Лекция: '+lk(ctx,'Игры для практики типографики','«Игры для практики типографики»')+'</p>'+
+      [['Kern Type — кернинг','https://type.method.ac/'],['Shape Type — форма букв','https://shape.method.ac/'],['The Bézier Game — перо и кривые','https://bezier.method.ac/'],['I Shot the Serif — засечки или гротеск','https://www.tothepoint.co.uk/us/fun/i-shot-the-serif/'],['Font Game — угадай гарнитуру','https://ilovetypography.com/2020/07/01/the-font-game/']].map(function(x){return '<a class="g-ext" href="'+x[1]+'" target="_blank" rel="noopener">'+esc(x[0])+'</a>';}).join('')+'</section>';
+    box.querySelector('[data-x]').onclick=o.close;
+    [].forEach.call(box.querySelectorAll('[data-g]'),function(b){ b.onclick=function(){ play(b.getAttribute('data-g')); }; });
+  }
+  function kernRound(){ var w=shuffle(KERN_W)[0], k=1+Math.floor(Math.random()*(w.length-2)), off=Math.random()<.55?.15:-.075;
+    function word(bad){ return '<span class="g-word">'+w.split('').map(function(ch,i){ return '<span'+(bad&&i===k-1?' style="margin-right:'+off+'em"':'')+'>'+ch+'</span>'; }).join('')+'</span>'; }
+    var goodFirst=Math.random()<.5;
+    return {q:'Где расстояния между буквами ровнее?',opts:goodFirst?[word(false),word(true)]:[word(true),word(false)],a:goodFirst?0:1,
+      why:'Между «'+w[k-1]+'» и «'+w[k]+'» '+(off>0?'дыра — слово разваливается':'буквы слиплись')+'. Глаз замечает неровный ритм раньше, чем вы успеваете объяснить почему.'}; }
+  function card(c,t){ var S={good:{k:'font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#A58350;margin:0 0 8px',t:'font-size:24px;line-height:1.2;font-weight:600;margin:0 0 10px;color:#283224',b:'font-size:15px;line-height:1.5;margin:0 0 16px;color:#5d5246',btn:'font-size:13px;padding:9px 16px',pad:'22px'},
+      flat:{k:'font-size:15px;margin:0 0 4px;color:#2b2620',t:'font-size:15px;margin:0 0 4px;color:#2b2620',b:'font-size:15px;line-height:1.5;margin:0 0 8px;color:#2b2620',btn:'font-size:15px;padding:6px 10px',pad:'22px'},
+      inv:{k:'font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#A58350;margin:0 0 8px',t:'font-size:14px;margin:0 0 8px;color:#5d5246',b:'font-size:20px;line-height:1.35;font-weight:600;margin:0 0 16px;color:#283224',btn:'font-size:13px;padding:9px 16px',pad:'22px'},
+      comp:{k:'font-size:18px;font-weight:600;text-transform:uppercase;color:#A58350;margin:0 0 8px',t:'font-size:24px;line-height:1.2;font-weight:600;margin:0 0 10px;color:#283224',b:'font-size:21px;line-height:1.3;font-weight:600;margin:0 0 14px;color:#283224',btn:'font-size:20px;padding:12px 20px',pad:'22px'},
+      crowd:{k:'font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#A58350;margin:0',t:'font-size:24px;line-height:1;font-weight:600;margin:0;color:#283224',b:'font-size:15px;line-height:1.05;margin:0;color:#5d5246',btn:'font-size:13px;padding:3px 8px',pad:'6px'}}[t];
+    return '<div class="g-cardui" style="padding:'+S.pad+'"><p style="'+S.k+'">'+esc(c.k)+'</p><p style="'+S.t+'">'+esc(nb(c.t))+'</p><p style="'+S.b+'">'+esc(nb(c.b))+'</p><span class="g-btnui" style="'+S.btn+'">'+esc(c.btn)+'</span></div>'; }
+  function hierRound(){ var c=shuffle(HIER_C)[0], bad=shuffle(['flat','inv','comp','crowd'])[0], g=Math.random()<.5;
+    return {q:'Где сразу понятно, что главное?',opts:g?[card(c,'good'),card(c,bad)]:[card(c,bad),card(c,'good')],a:g?0:1,why:'В другом варианте: '+HIER_BAD[bad].charAt(0).toLowerCase()+HIER_BAD[bad].slice(1)}; }
+  var errPool;
+  function errRound(){ if(!errPool||!errPool.length) errPool=shuffle(TYPO_E.map(function(_,i){return i;}));
+    var bi=errPool.pop(), others=shuffle(TYPO_E.map(function(_,i){return i;}).filter(function(i){return i!==bi;})).slice(0,2);
+    var lines=shuffle([{t:TYPO_E[bi].bad,bad:1}].concat(others.map(function(i){return {t:TYPO_E[i].good};})));
+    return {q:'В какой строке типографская ошибка?',opts:lines.map(function(l){return '<span class="g-line">'+esc(l.t)+'</span>';}),a:lines.map(function(l){return !!l.bad;}).indexOf(true),why:TYPO_E[bi].why+' Правильно: '+TYPO_E[bi].good}; }
+  function play(gid){ var g=GAMES.filter(function(x){return x.id===gid;})[0], r=0, right=0, gen={kern:kernRound,hier:hierRound,err:errRound}[gid]; errPool=null;
+    function step(){ var R=gen();
+      box.innerHTML=top(o,ctx,'Раунд '+(r+1)+' из '+ROUNDS,'Все тренажёры')+'<h2 class="t-h">'+g.t+'</h2><div class="t-bar"><i style="width:'+(r/ROUNDS*100)+'%"></i></div><p class="t-q">'+esc(R.q)+'</p>'+
+        '<div class="g-opts g-'+gid+'">'+R.opts.map(function(h,i){return '<button type="button" class="g-opt" data-k="'+i+'"><b>'+ABC[i]+'</b>'+h+'</button>';}).join('')+'</div><div data-after></div>';
+      box.querySelector('[data-x]').onclick=function(){ menu(); };
+      [].forEach.call(box.querySelectorAll('[data-k]'),function(b){ b.onclick=function(){ var k=+b.getAttribute('data-k'), ok=k===R.a; if(ok) right++;
+        [].forEach.call(box.querySelectorAll('[data-k]'),function(x){ x.disabled=true; var kk=+x.getAttribute('data-k'); if(kk===R.a) x.classList.add('ok'); else if(kk===k) x.classList.add('no'); });
+        var last=r===ROUNDS-1; box.querySelector('[data-after]').innerHTML='<div class="t-why"><strong>'+(ok?'Верно.':'Не совсем.')+'</strong>'+esc(nb(R.why))+'</div><button class="k-btn" type="button" data-next>'+(last?'Результат':'Дальше')+'</button>';
+        var n=box.querySelector('[data-next]'); n.onclick=function(){ r++; o.ov.scrollTop=0; if(r<ROUNDS) step(); else fin(); }; n.focus({preventScroll:true}); }; }); }
+    function fin(){ var was=allPass(); if(best[gid]==null||right>best[gid]) best[gid]=right; try{localStorage.setItem(KEY,JSON.stringify(best));}catch(e){}
+      if(!was&&allPass()&&ctx.onPass) ctx.onPass();
+      box.innerHTML=top(o,ctx,'Результат','Все тренажёры')+'<h2 class="t-h">'+g.t+'</h2><div class="t-bar"><i style="width:100%"></i></div><div class="t-res"><div class="t-score">'+right+' / '+ROUNDS+'</div><p>'+(right>=PASS?'Зачтено. '+(allPass()?'Все три тренажёра пройдены — задание отмечено выполненным.':'Осталось пройти остальные тренажёры.'):'Для зачёта нужно '+PASS+' из '+ROUNDS+'. Раунды каждый раз новые — попробуйте ещё.')+'</p>'+
+        '<div class="t-acts"><button class="k-btn" type="button" data-again>Сыграть ещё</button><button class="k-btn k-btn--ghost" type="button" data-menu>Все тренажёры</button></div></div>';
+      box.querySelector('[data-x]').onclick=function(){ menu(); }; box.querySelector('[data-again]').onclick=function(){ play(gid); }; box.querySelector('[data-menu]').onclick=menu; }
+    step(); }
+  menu(); return true;
+}
+
 window.UCDT={
   _q:QUIZ,
   has:function(id){ return !!QUIZ[id.replace(/^quiz:/,'')]; },
-  open:function(id,ctx){ var p=id.split(':'); if(p[0]==='quiz') return quiz(p[1],ctx||{}); if(p[0]==='check') return check(p[1],ctx||{}); if(p[0]==='form') return form(p[1],ctx||{}); return false; }
+  open:function(id,ctx){ var p=id.split(':'); if(p[0]==='quiz') return quiz(p[1],ctx||{}); if(p[0]==='check') return check(p[1],ctx||{}); if(p[0]==='form') return form(p[1],ctx||{}); if(p[0]==='game') return game(p[1],ctx||{}); return false; }
 };
 })();
