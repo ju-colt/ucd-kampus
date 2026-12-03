@@ -112,8 +112,8 @@ lect:['Чек-лист: полный цикл работы над логотип
 lect:['Структура логобука','Шрифт как часть ДНК бренда']},
 {t:'Константы и носители', task:'Выбрать константы фирменного стиля и паттерн', type:'auto ai', btn:'Конструктор констант', url:'',
 lect:['Визуальные константы бренда','Паттерны в айдентике','Виды констант (носителей)','Лицензии на графические материалы']},
-{t:'Фотостиль и мокапы', task:'Написать ТЗ фотографу и подать бренд на мокапах', type:'ai', btn:'Конструктор ТЗ фотографу', url:'',
-lect:['ТЗ фотографу для фотостиля','Создание модульной сетки','Мокапы: как использовать и создать с нуля']},
+{t:'Мокапы', task:'Подать бренд на мокапах', type:'auto', btn:'', url:'',
+lect:['Создание модульной сетки','Мокапы: как использовать и создать с нуля']},
 {t:'Брендбук и передача', task:'Собрать брендбук и пройти чек-лист передачи клиенту', type:'auto', btn:'Шаблон брендбука', url:'',
 lect:['Структура брендбука','Передача материалов клиенту']},
 {t:'Кейс и защита', task:'Оформить кейс и защитить проект перед «заказчиком»', type:'ai', btn:'Симулятор защиты', url:'',
@@ -305,7 +305,7 @@ $('[data-dep-lead]').textContent=d.lead;
 $('[data-steps]').innerHTML=d.steps.map(function(s,j){
 var done=!!prog[key(d,j)];
 var badges=s.type.indexOf('rector')>-1?'<span class="k-badge k-badge--r">Проверяет ректор</span>':'';
-var own=/conceptual-university\.tilda\.ws|ju-colt\.github\.io/.test(s.url||'');var btn=s.tool?'<button class="k-btn" type="button" data-tool="'+j+'">'+esc(s.btn)+'</button>':s.url?'<a class="k-btn" href="'+esc(s.url)+'"'+(own?' data-own':' target="_blank" rel="noopener"')+'>'+esc(s.btn)+'</a>':'<span class="k-btn" aria-disabled="true" title="Скоро откроется">'+esc(s.btn)+'</span>';
+var own=/conceptual-university\.tilda\.ws|ju-colt\.github\.io/.test(s.url||'');var btn=!s.btn?'':s.tool?'<button class="k-btn" type="button" data-tool="'+j+'">'+esc(s.btn)+'</button>':s.url?'<a class="k-btn" href="'+esc(s.url)+'"'+(own?' data-own':' target="_blank" rel="noopener"')+'>'+esc(s.btn)+'</a>':'<span class="k-btn" aria-disabled="true" title="Скоро откроется">'+esc(s.btn)+'</span>';
 return '<li class="k-step'+(done?' done':'')+(s.final?' final':'')+'"><button class="k-check" type="button" data-c="'+j+'" data-n="'+(j+1)+'" aria-label="Отметить"></button>'+
 '<div class="k-step-b"><div class="k-step-t">'+esc(s.t)+'</div><div class="k-step-task">'+esc(s.task)+'</div>'+(badges?'<div class="k-badges">'+badges+'</div>':'')+
 '<div class="k-acts">'+btn+'<button class="k-done'+(done?' on':'')+'" type="button" data-c="'+j+'">'+(done?'✓ Выполнено':'Отметить выполненным')+'</button><button class="k-lect-t" type="button" data-lt="'+j+'">Лекции ('+s.lect.length+')</button></div>'+
