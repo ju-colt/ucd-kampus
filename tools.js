@@ -474,8 +474,142 @@ function randTotal(v){ var s=0, full=true; for(var i=1;i<=7;i++){ var x=v['r'+i]
 function randVerdict(s){ return s>=60?'можно запускать, детали допилить':s>=45?'концепт сырой: упрощать форму или усиливать идею':'стоит переработать конструкцию или смысл'; }
 function randLive(v){ var t=randTotal(v), pct=Math.round(t.sum/75*100), c=t.sum>=60?'ok':t.sum>=45?'big':'no';
   return '<div class="r-live"><div class="r-bar"><i class="p-'+c+'" style="width:'+pct+'%"></i><b style="left:80%"></b></div><p class="r-sum"><span>'+t.sum+'</span> из 75'+(t.full?' — '+randVerdict(t.sum):'')+'</p><p class="f-help">Отметка на шкале — 60 баллов. Баллы — ориентир, а не приговор: важнее, чтобы логотип отражал суть бренда.</p></div>'; }
+var PLANS=['Дальний','Общий','Первый средний','Второй средний','Крупный','Сверхкрупный'];
+function gridCheck(v){ var g=[]; for(var i=0;i<9;i++) g.push(v['g'+i]||''); var idx=function(p){return PLANS.indexOf(p);}, pairs=[], seen={};
+  for(var i=0;i<9;i++){ if(!g[i]) continue; seen[g[i]]=1; var r=Math.floor(i/3), c=i%3;
+    [[r,c+1],[r+1,c]].forEach(function(q){ if(q[0]>2||q[1]>2) return; var j=q[0]*3+q[1]; if(g[j]&&Math.abs(idx(g[i])-idx(g[j]))<=0) pairs.push([i,j]); }); }
+  return {g:g,pairs:pairs,kinds:Object.keys(seen).length,filled:g.filter(Boolean).length}; }
+function gridLive(v){ var x=gridCheck(v), bad={}; x.pairs.forEach(function(p){bad[p[0]]=bad[p[1]]=1;});
+  return '<div class="g9">'+x.g.map(function(p,i){ var k={'Дальний':0,'Общий':1,'Второй средний':2,'Первый средний':3,'Крупный':4,'Сверхкрупный':5}[p]; if(k===undefined) k=-1; return '<div class="g9c'+(bad[i]?' bad':'')+'" style="--z:'+(k<0?0:(k+1))+'"><i></i><span>'+(i+1)+'</span><b>'+(p?esc(p):'—')+'</b></div>'; }).join('')+'</div>'+
+    '<p class="f-help">'+(x.filled<9?'Заполнено '+x.filled+' из 9.':(x.pairs.length?'Есть одинаковые планы рядом — они подсвечены.':'Ритм в порядке: одинаковых планов рядом нет. Разных планов: '+x.kinds+' из 6.'))+' Кружок в клетке показывает масштаб объекта.</p>'; }
+function igLive(v){ var nick=String(v.nick||'').trim().replace(/^@?/,''), name=String(v.name||''), bio=String(v.bio||''), cta=String(v.cta||'');
+  var hl=(v.hl||[]).filter(function(r){return r&&String(r.t||'').trim();});
+  var cut=function(t){ t=String(t).trim(); return t.length>10?t.slice(0,9)+'…':t; };
+  var nl=name.length, bl=bio.length;
+  return '<div class="ig"><div class="ig-nick">'+esc(nick||'ваш.ник')+'</div><div class="ig-row"><div class="ig-av">'+esc((nick||'Н').charAt(0).toUpperCase())+'</div><div class="ig-st"><span><b>120</b>публикаций</span><span><b>1 240</b>подписчиков</span><span><b>180</b>подписок</span></div></div>'+
+    '<div class="ig-name">'+esc(name||'Имя аккаунта')+'</div><div class="ig-bio">'+(bio?esc(bio).replace(/\n/g,'<br>'):'<span class="ig-ph">Здесь появится описание</span>')+(cta?'<br>'+esc(cta):'')+'</div>'+
+    '<div class="ig-hl">'+(hl.length?hl:[{t:'Актуальное'},{t:'Отзывы'},{t:'Услуги'}]).slice(0,8).map(function(r){return '<div><i></i><span>'+esc(cut(r.t))+'</span></div>';}).join('')+'</div></div>'+
+    '<p class="ig-cnt"><span class="'+(nl>30?'over':'')+'">Имя: '+nl+' / 30</span><span class="'+(bl>150?'over':'')+'">Описание: '+bl+' / 150</span></p>'; }
 /* ================= КОНСТРУКТОРЫ ================= */
 var FORM={
+'k7-pack':{title:'Разбор упаковки',
+ lead:'В соцсетях встречают по визуалу: за пару секунд человек «запечатывает» образ профиля. Посмотрите на свою страницу глазами нового человека и составьте план правок.',
+ sections:[
+ {h:'Образ', l:'Влияние упаковки на продажи', fields:[
+  {k:'proj',label:'Ник профиля',type:'text',req:1,ph:'@ваш.ник'},
+  {k:'assoc',label:'Какие ассоциации должны возникать при упоминании вашего бренда',type:'multi',req:1,own:1,ownPh:'Свои слова, каждое с новой строки',opts:['Утончённый','Деловой','Тёплый и домашний','Строгий','Дерзкий','Спокойный','Экспертный','Творческий']},
+  {k:'first',label:'Что видит новый человек за первые секунды на вашей странице',type:'area',req:1,min:8,ph:'Пёстрая лента, непонятно, чем я занимаюсь, в описании…'},
+  {k:'match',label:'Совпадает ли это с образом, который вы хотите',type:'choice',req:1,opts:['Да','Частично','Нет']},
+  {k:'price',label:'Глядя на визуал, клиент ожидает цену…',type:'choice',req:1,opts:['Выше моей','Примерно мою','Ниже моей'],desc:{'Выше моей':'Хорошо: ваша цена его порадует.','Примерно мою':'Нормально: визуал подтверждает цену.','Ниже моей':'Опасно: клиент начнёт думать только о цене, не видя ценности. Дешёвая подача — дешёвый товар.'}}
+ ]},
+ {h:'Чек-лист упаковки', l:'Влияние упаковки на продажи', hint:'Отметьте честно только то, что уже есть. Неотмеченное станет планом правок.', fields:[
+  {k:'ck',label:'Что уже есть в профиле',type:'multi',opts:['Ник запоминается и читается с первого раза','Описание отвечает: кто вы, чем полезны, зачем подписываться','Актуальные структурированы и в одном стиле','Видна цветовая гамма ленты','Фото качественные: свет, ракурс, кадровка','Есть воздух, нет ощущения «мусора»','Контент разнообразный, а не только работы','Понятны атмосфера и ценности','Понятно, для кого этот профиль']}
+ ]},
+ {h:'Цвет', l:'Цвет как основа визуальной концепции', fields:[
+  {k:'temp',label:'Цветовая база',type:'choice',req:1,opts:['Тёплая','Холодная','Нейтральная']},
+  {k:'sat',label:'Насыщенность',type:'choice',req:1,opts:['Приглушённая','Насыщенная'],desc:{'Приглушённая':'Спокойно, мягко, уютно.','Насыщенная':'Ярко, акцентно, громко.'}},
+  {k:'scheme',label:'Цветовая схема ленты',type:'choice',req:1,opts:['Монохромная','Аналоговая','Комплементарная','Сплит-комплементарная','Триадная','Тетрадная']},
+  {k:'main',label:'Ваши основные цвета (1–2)',type:'text',req:1,ph:'Оттенки бежевого и оливковый'},
+  {k:'acc',label:'Акцентные цвета',type:'text',ph:'Красный и жёлтый'},
+  {k:'around',label:'Где эти цвета есть в вашей жизни: одежда, дом, предметы, город',type:'area',req:1,min:5,help:'Выбранные цвета должны быть вокруг вас каждый день — иначе будет сложно снимать в своём визуале.'},
+  {k:'feel',label:'Какое ощущение создаёт цвет и совпадает ли оно с образом',type:'area',req:1,min:6}
+ ]},
+ {h:'План правок', fields:[
+  {k:'fix',type:'rows',rowLabel:'Правка',add:'правку',minRows:3,maxRows:10,cols:[
+   {k:'w',label:'Что исправить',type:'text',req:1,ph:'Обложки актуальных из разных наборов'},
+   {k:'h',label:'Как именно',type:'text',req:1,ph:'Сделать 5 обложек в двух цветах ленты, один шрифт'}]}
+ ]}
+ ],
+ check:function(v,E,W,H){
+  if(v.sat==='Насыщенная'&&(v.scheme==='Триадная'||v.scheme==='Тетрадная')) W['scheme']='Насыщенная триада или тетрада — самые сложные сочетания: легко получить «винегрет». Берите их, только если уверенно владеете цветом.';
+  if(v.match==='Да'&&(v.ck||[]).length<5) W['match']='Вы отметили меньше пяти пунктов чек-листа, но считаете, что образ совпадает. Посмотрите на профиль ещё раз глазами нового человека.';
+ },
+ out:function(v){ var n=(v.ck||[]).length; return 'Чек-лист упаковки: '+n+' из 9'; }
+},
+
+'k7-head':{title:'Конструктор шапки профиля',
+ lead:'Шапка — визитка блога. За несколько секунд человек должен понять: кто вы, чем занимаетесь и зачем ему подписываться. Превью внизу покажет, как это выглядит на экране.',
+ sections:[
+ {h:'Ник и аватар', l:'Никнейм и аватар', fields:[
+  {k:'nicks',type:'rows',rowLabel:'Вариант ника',add:'вариант',minRows:2,maxRows:3,cols:[{k:'n',label:'Ник',type:'text',req:1,ph:'@brand.notes'}]},
+  {k:'nick',label:'Финальный ник',type:'text',req:1,ph:'@brand.notes'},
+  {k:'nck',label:'Проверка ника',type:'multi',req:1,all:1,opts:['Короткий и лаконичный','Читается с первого раза','Запоминается','Отражает тему аккаунта','Не больше 1–2 разделителей','Нет случайного набора букв и цифр','Этичный, без сомнительных ассоциаций','Не стыдно написать на визитке']},
+  {k:'av',label:'Аватар: что на нём и как он связан со стилем профиля',type:'text',req:1}
+ ]},
+ {h:'Имя и описание', l:'Описание профиля', hint:'Имя аккаунта — до 30 символов, по нему ищут: добавьте ключевые слова ниши и город, если бизнес локальный. Описание — до 150 символов, короткими строками.', live:function(v){return igLive(v);}, fields:[
+  {k:'name',label:'Имя аккаунта (жирная строка)',type:'text',req:1,ph:'Алия | дизайн упаковки'},
+  {k:'drafts',label:'Черновики описания: не меньше 5 по разной структуре',type:'area',req:1,ph:'Каждый вариант с новой строки',help:'Например: «Кто вы + чем помогаете + для кого»; «Проблема → ваш формат → результат»; «Профессия → специализация → призыв».'},
+  {k:'bio',label:'Финальное описание',type:'area',req:1,ph:'Каждая мысль с новой строки'},
+  {k:'cta',label:'Призыв и контакт',type:'text',req:1,ph:'Запись на консультацию — в боте ↓'}
+ ]},
+ {h:'Актуальные', l:'Актуальные истории', hint:'4–6 рубрик, которые реально нужны аудитории: о проекте, услуги, отзывы, вопрос-ответ, польза. Видно около 10 символов заголовка.', fields:[
+  {k:'hl',type:'rows',rowLabel:'Актуальное',add:'актуальное',minRows:4,maxRows:8,cols:[
+   {k:'t',label:'Заголовок',type:'text',req:1,ph:'Отзывы'},
+   {k:'c',label:'Что внутри',type:'text',req:1}]},
+  {k:'style',label:'Единый стиль обложек: цвета, шрифт, тип графики',type:'area',req:1,min:5},
+  {k:'hck',label:'Проверка актуальных',type:'multi',req:1,all:1,opts:['Обложки сочетаются с аватаром и лентой','Обложки в одном стиле, без стандартных иконок из Pinterest','Внутри нет устаревших историй','Подборок и историй внутри не слишком много']}
+ ]}
+ ],
+ check:function(v,E,W,H){
+  var n=String(v.nick||'').trim();
+  if(n){ var core=n.replace(/^@/,''); if(!/^[a-z0-9._]+$/i.test(core)) E['nick']='В нике можно только латиницу, цифры, точку и подчёркивание.';
+    else { var nw=[]; if(core.length>20) nw.push('Ник длинный: '+core.length+' символов, короткий проще запомнить.'); if((core.match(/[._]/g)||[]).length>2) nw.push('Больше двух разделителей — визуальный шум.'); if(/\d{3,}/.test(core)) nw.push('Набор цифр не запоминается и снижает доверие.'); if(nw.length) W['nick']=nw.join(' '); } }
+  var nm=String(v.name||''); if(nm.length>30) E['name']='Имя аккаунта — до 30 символов, сейчас '+nm.length+'.';
+  var d=H.lines(v.drafts).length; if(String(v.drafts||'').trim()&&d<5) E['drafts']='Пока '+d+' '+plural(d,'вариант','варианта','вариантов')+'. Нужно не меньше пяти, каждый с новой строки.';
+  var b=String(v.bio||''); if(b.length>150) E['bio']='Описание — до 150 символов, сейчас '+b.length+'.';
+  else if(b){ var st=[/комплексн\S* подход\S*/i,/под ключ/i,/доступн\S* цен\S*/i,/ценит\S* качеств\S*/i,/индивидуальн\S* подход\S*/i,/нацелен\S* на результат/i,/уникальн\S*/i,/инновацион\S*/i,/приятн\S* цен\S*/i,/высок\S* уровень/i,/(^|[^а-яё])лидер\S*/i,/взаимовыгодн\S*/i,/мотиваци\S*/i,/вдохновени\S*/i,/лайфстайл\S*/i], hit=[];
+    st.forEach(function(r){ var m=b.match(r); if(m) hit.push(m[0].replace(/^[^а-яё]/i,'')); });
+    if(hit.length) W['bio']='Штамп: «'+hit.join('», «')+'». Замените конкретикой: что именно вы делаете и что получит человек.';
+    else if(H.lines(b).length<2&&b.length>60) W['bio']='Всё в одну строку. Разбейте на короткие строки — каждая отдельная мысль.';
+    else if(H.lines(b).some(function(l){return (l.match(/[\u{1F300}-\u{1FAFF}☀-➿]/gu)||[]).length>2;})) W['bio']='Больше двух смайлов в строке — шапка превращается в гирлянду.';
+    else if(/мамочк|жена лучш|принцесс|любимого мужа/i.test(b)) W['bio']='Личная информация не отвечает на вопрос «зачем подписываться». Уберите её из шапки.'; }
+  (v.hl||[]).forEach(function(r,i){ var t=String(r.t||'').trim(); if(t.length>16) E['hl.'+i+'.t']='Максимум 16 символов, сейчас '+t.length+'.'; else if(t.length>10) W['hl.'+i+'.t']='Видно около 10 символов — остальное спрячется за троеточием.'; });
+ }
+},
+
+'k7-viz':{title:'Конструктор визуальной концепции',
+ lead:'Визуал начинается не с Pinterest, а с ассоциаций. Переводим смысл бренда на язык цвета, формы, плана и света, выбираем эстетику и проверяем ритм ленты.',
+ sections:[
+ {h:'Опора', l:'Сюжет и эстетика', fields:[
+  {k:'proj',label:'Проект',type:'text',req:1},
+  {k:'theme',label:'Тематика блога или проекта',type:'text',req:1},
+  {k:'mood',label:'Какое настроение транслировать',type:'text',req:1,ph:'Спокойное, вдохновляющее, деловое'},
+  {k:'imp',label:'Какое впечатление должен создавать аккаунт',type:'text',req:1,ph:'Аккуратный экспертный проект'},
+  {k:'emo',label:'Какие эмоции вызывать у читательниц',type:'text',req:1}
+ ]},
+ {h:'Ассоциации → визуал', l:'Как выражать то, что внутри, через визуал', hint:'Как с «луной» и «учёбой» в лекции: сначала ассоциативный ряд, потом перевод на язык визуала. Не нужно брать всё — выберите линии, которые выдержите долго.', fields:[
+  {k:'word',label:'Ключевое слово или образ проекта',type:'text',req:1,ph:'Библиотека'},
+  {k:'assoc',label:'Ассоциативный ряд',type:'area',req:1,min:8},
+  {k:'color',label:'Цвет',type:'text',req:1},
+  {k:'form',label:'Форма',type:'text',req:1},
+  {k:'plan',label:'Планы',type:'text',req:1},
+  {k:'light',label:'Свет',type:'text',req:1},
+  {k:'tex',label:'Фактуры и предметы',type:'text'}
+ ]},
+ {h:'Эстетика и сюжеты', l:'Планы, ракурсы и сюжет', fields:[
+  {k:'aes',label:'Эстетика',type:'choice',req:1,opts:['Лайфстайл, насыщенные кадры','Лайфстайл, минимализм','Still life','Крупные планы','Минимализм чистого цвета','Альтернативная','Художественная'],desc:{
+   'Лайфстайл, насыщенные кадры':'Много деталей и дальних планов, ощущение движения жизни. Нужна продуманная композиция.',
+   'Лайфстайл, минимализм':'Много воздуха, один главный объект, ограниченная палитра.',
+   'Still life':'Жизнь без автора в кадре: раскладки, рабочий стол, предметы. Хорошо для продукта.',
+   'Крупные планы':'Детали, фактуры, руки в действии — с воздухом вокруг.',
+   'Минимализм чистого цвета':'Вся лента на 3–4 чистых цветах, текстуру дают вода, песок, тени.',
+   'Альтернативная':'Плёнка, зерно, рукописные надписи — контролируемый хаос с единой атмосферой.',
+   'Художественная':'Постановочные кадры, каждое фото как маленькое произведение. Нужно время на съёмку.'}},
+  {k:'why',label:'Почему эта эстетика подходит вам и проекту',type:'area',req:1,min:8},
+  {k:'plots',label:'Сюжеты для ленты: не меньше 8',type:'area',req:1,ph:'Каждый с новой строки: свет лампы на открытой книге, раскладка инструментов…'},
+  {k:'dyn',label:'Как добавите динамику',type:'multi',req:1,opts:['Движение в кадре','Контрастные цвета','Разные форматы, рамки, коллажи']},
+  {k:'hf',label:'Шрифт заголовков постов',type:'text',req:1},
+  {k:'bf',label:'Шрифт текста в постах',type:'text',req:1}
+ ]},
+ {h:'Ритм ленты: 9 постов', l:'Ритм и структура визуала ленты', hint:'Расставьте планы для первых девяти постов, как они будут видны в сетке 3×3. Похожие планы не ставьте рядом — чередуйте через один и иногда сбивайте последовательность.', cls:'f-g9', live:function(v){return gridLive(v);}, fields:[0,1,2,3,4,5,6,7,8].map(function(i){return {k:'g'+i,label:'Пост '+(i+1),type:'select',req:1,opts:PLANS};})}
+ ],
+ check:function(v,E,W,H){
+  var n=H.lines(v.plots).length; if(String(v.plots||'').trim()&&n<8) E['plots']='Пока '+n+' '+plural(n,'сюжет','сюжета','сюжетов')+'. Нужно не меньше восьми, каждый с новой строки.';
+  var g=gridCheck(v); if(g.pairs.length) W['g8']='Похожие планы стоят рядом: посты '+g.pairs.map(function(p){return (p[0]+1)+' и '+(p[1]+1);}).join(', ')+'. Разведите их или измените ракурс и сюжет.';
+  if(g.filled===9&&g.kinds<4) W['g0']='В девяти постах всего '+g.kinds+' '+plural(g.kinds,'план','плана','планов')+'. Добавьте разнообразия — от деталей до дальних.';
+ }
+},
+
 'k4-lg':{title:'Конструктор логотипа',
  lead:'Соединяем наработки из платформы и мудборда с видом логотипа, фиксируем версии и честно оцениваем результат по тесту Пола Рэнда.',
  sections:[
@@ -1052,6 +1186,14 @@ var CSS="#ucd-k .t-ov{position:fixed;inset:0;z-index:9990;background:var(--green
 "@media(max-width:600px){#ucd-k .g-kern,#ucd-k .g-hier{grid-template-columns:1fr}#ucd-k .p-mx td{width:40px;height:40px;font-size:15px}#ucd-k .p-wheel{flex-basis:120px;height:120px}}"+
 "#ucd-k .t-chat{max-width:520px;background:var(--paper);color:#2b2620;padding:14px 18px;margin:0 0 18px;border-radius:2px 14px 14px 14px;font-size:18px;line-height:1.45}#ucd-k .t-chat span{display:block;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#8a6d3f;margin-bottom:4px}#ucd-k .t-chat p{margin:0}"+
 "#ucd-k .r-bar{position:relative;height:10px;background:rgba(237,237,237,.12);margin:4px 0 12px}#ucd-k .r-bar i{position:absolute;left:0;top:0;bottom:0;transition:width .3s}#ucd-k .r-bar i.p-ok{background:#6f9a5a}#ucd-k .r-bar i.p-big{background:#b08a3e}#ucd-k .r-bar i.p-no{background:#a5523f}#ucd-k .r-bar b{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--milk)}#ucd-k .r-sum{font-size:16px;margin:0 0 6px}#ucd-k .r-sum span{font-family:var(--serif);font-size:40px;-webkit-text-stroke:.8px currentColor;color:var(--gold2);margin-right:4px}"+
+"#ucd-k .f-sel{width:100%;min-height:48px;padding:10px 14px;font:16px var(--sans);color:var(--milk);background:rgba(0,0,0,.18);border:1px solid rgba(165,131,80,.55);border-radius:0;-webkit-appearance:none;appearance:none;background-image:linear-gradient(45deg,transparent 50%,#c9a86a 50%),linear-gradient(135deg,#c9a86a 50%,transparent 50%);background-position:calc(100% - 20px) 21px,calc(100% - 15px) 21px;background-size:5px 5px;background-repeat:no-repeat}#ucd-k .f-sel option{color:#111}"+
+"#ucd-k .f-g9 .f-fields{display:grid;grid-template-columns:repeat(3,1fr);gap:0 14px}#ucd-k .f-g9 .f-f{margin-bottom:14px}#ucd-k .f-g9 .f-lab{font-size:13px;color:rgba(237,237,237,.6)}"+
+"#ucd-k .g9{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;max-width:360px;margin:6px 0 10px}#ucd-k .g9c{position:relative;aspect-ratio:4/5;background:rgba(237,237,237,.07);display:flex;flex-direction:column;justify-content:flex-end;padding:8px;overflow:hidden}#ucd-k .g9c.bad{outline:2px solid #c98a6a;outline-offset:-2px}"+
+"#ucd-k .g9c i{position:absolute;left:50%;top:42%;width:calc(var(--z) * 15%);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:rgba(165,131,80,.55)}#ucd-k .g9c span{position:absolute;top:6px;left:8px;font-size:11px;color:rgba(237,237,237,.5)}#ucd-k .g9c b{position:relative;font-weight:400;font-size:11px;line-height:1.2;color:var(--milk)}"+
+"#ucd-k .ig{max-width:380px;background:#fff;color:#111;border-radius:22px;padding:16px 18px 18px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;font-size:14px;line-height:1.35;margin:4px 0 10px}#ucd-k .ig-nick{font-weight:700;font-size:16px;margin-bottom:12px}"+
+"#ucd-k .ig-row{display:flex;align-items:center;gap:18px;margin-bottom:10px}#ucd-k .ig-av{flex:0 0 76px;height:76px;border-radius:50%;background:#283224;color:#c9a86a;display:flex;align-items:center;justify-content:center;font-size:30px;box-shadow:0 0 0 2px #fff,0 0 0 4px #c9a86a}#ucd-k .ig-st{display:flex;flex:1;justify-content:space-around;text-align:center;font-size:12px}#ucd-k .ig-st b{display:block;font-size:16px}"+
+"#ucd-k .ig-name{font-weight:600;margin-bottom:2px}#ucd-k .ig-bio{white-space:normal;word-break:break-word}#ucd-k .ig-ph{color:#999}#ucd-k .ig-hl{display:flex;gap:14px;margin-top:14px;overflow:hidden}#ucd-k .ig-hl div{flex:0 0 64px;text-align:center;font-size:12px}#ucd-k .ig-hl i{display:block;width:60px;height:60px;margin:0 auto 4px;border-radius:50%;border:1px solid #ddd;background:#EDEDED;box-shadow:inset 0 0 0 3px #fff}"+
+"#ucd-k .ig-cnt{display:flex;gap:18px;font-size:13px;color:rgba(237,237,237,.6)}#ucd-k .ig-cnt .over{color:#e2a585}"+
 "@media(max-width:600px){#ucd-k .c-foot .k-btn{width:100%;justify-content:center}}";
 
 function el(h){var d=document.createElement('div'); d.innerHTML=h; return d.firstChild;}
@@ -1174,13 +1316,14 @@ function form(id,ctx){
     var val=getp(p), e=E[p], w=W[p], h='';
     var lab='<span class="f-lab">'+esc(nb(f.label||''))+(!f.req&&!optSec&&f.type!=='multi'?' <i>по желанию</i>':'')+'</span>';
     if(f.type==='text') h='<input class="f-in" type="text" data-p="'+p+'" value="'+esc(val||'')+'" placeholder="'+esc(f.ph||'')+'"'+(f.list?' list="dl-'+f.k+'" autocomplete="off"':'')+'>'+(f.list?'<datalist id="dl-'+f.k+'">'+f.list.map(function(x){return '<option value="'+esc(x)+'">';}).join('')+'</datalist>':'');
+    else if(f.type==='select') h='<select class="f-sel" data-p="'+p+'"><option value="">Выберите</option>'+f.opts.map(function(o){return '<option'+(val===o?' selected':'')+'>'+esc(o)+'</option>';}).join('')+'</select>';
     else if(f.type==='color'){ var hx=hexOf(val); h='<span class="f-col"><input type="color" data-p="'+p+'" value="'+(hx?hx.toLowerCase():'#cccccc')+'" aria-label="Выбрать цвет"><input class="f-in" type="text" data-p="'+p+'" value="'+esc(val||'')+'" placeholder="#A58350" maxlength="7" spellcheck="false" autocomplete="off"></span>'; }
     else if(f.type==='num') h='<span class="f-num"><input class="f-in" type="number" inputmode="decimal" min="0" max="'+(f.mx||100)+'" data-p="'+p+'" value="'+esc(val||'')+'">'+(f.suf?'<b>'+f.suf+'</b>':'')+'</span>';
     else if(f.type==='area') h='<textarea class="f-in f-ta" rows="3" data-p="'+p+'" placeholder="'+esc(f.ph||'')+'">'+esc(val||'')+'</textarea>';
     else if(f.type==='choice') h='<div class="f-pills" role="radiogroup">'+f.opts.map(function(op){ return '<button type="button" role="radio" aria-checked="'+(val===op)+'" class="f-pill'+(val===op?' on':'')+'" data-c="'+p+'" data-v="'+esc(op)+'">'+esc(op)+'</button>'; }).join('')+'</div>'+(f.desc?'<span class="f-desc">'+(val&&f.desc[val]?esc(nb(f.desc[val])):'')+'</span>':'');
     else if(f.type==='multi'){ var arr=val||[];
       h='<div class="f-checks">'+f.opts.map(function(op){ var on=arr.indexOf(op)>-1; return '<label class="c-it f-ck"><input type="checkbox" data-m="'+p+'" value="'+esc(op)+'"'+(on?' checked':'')+'><span class="c-box"></span><span class="c-tx">'+esc(nb(op))+'</span></label>'; }).join('')+'</div>'+
-        (f.own?'<textarea class="f-in f-ta f-own" rows="2" data-p="'+p+'_own" placeholder="Свои вопросы, каждый с новой строки">'+esc(v[p+'_own']||'')+'</textarea>'+(W[p+'_own']?'<span class="f-warn">'+esc(nb(W[p+'_own']))+'</span>':''):''); }
+        (f.own?'<textarea class="f-in f-ta f-own" rows="2" data-p="'+p+'_own" placeholder="'+esc(f.ownPh||'Свои вопросы, каждый с новой строки')+'">'+esc(v[p+'_own']||'')+'</textarea>'+(W[p+'_own']?'<span class="f-warn">'+esc(nb(W[p+'_own']))+'</span>':''):''); }
     return '<div class="f-f'+(e?' f-err':'')+(f.type==='multi'?' f-multi':'')+'" data-f="'+p+'">'+(f.type==='multi'?'<h4 class="f-mh">'+esc(nb(f.label))+'</h4>':lab)+h+
       (f.help?'<span class="f-help">'+esc(nb(f.help))+'</span>':'')+(e?'<span class="f-msg">'+esc(nb(e))+'</span>':'')+(w&&!e?'<span class="f-warn">'+esc(nb(w))+'</span>':'')+'</div>';
   }
@@ -1195,10 +1338,10 @@ function form(id,ctx){
     var y=o.ov.scrollTop;
     box.innerHTML=top(o,ctx,'Конструктор')+'<h2 class="t-h">'+esc(nb(F.title))+'</h2><div class="t-bar"><i style="width:0"></i></div>'+
       '<p class="c-lead">'+esc(nb(F.lead))+'</p>'+
-      F.sections.map(function(s,si){ return '<section class="c-grp f-sec" data-s="'+si+'"><h3>'+(si+1)+'. '+esc(s.h)+(s.opt?' <i class="f-opt">можно заполнить позже</i>':'')+'</h3>'+
+      F.sections.map(function(s,si){ return '<section class="c-grp f-sec'+(s.cls?' '+s.cls:'')+'" data-s="'+si+'"><h3>'+(si+1)+'. '+esc(s.h)+(s.opt?' <i class="f-opt">можно заполнить позже</i>':'')+'</h3>'+
         (s.l?'<p class="c-src">Лекция: '+lk(ctx,s.l,'«'+esc(s.l)+'»')+'</p>':'')+(s.hint?'<p class="f-hint">'+esc(nb(s.hint))+'</p>':'')+
         (E['§'+si]?'<p class="f-msg f-err">'+esc(nb(E['§'+si]))+'</p>':'')+
-        s.fields.map(function(f){ return f.type==='rows'?rowsH(f,s.opt):fld(f,f.k,s.opt); }).join('')+(s.live?'<div class="f-live" data-live="'+si+'">'+s.live(v,H)+'</div>':'')+'</section>'; }).join('')+
+        '<div class="f-fields">'+s.fields.map(function(f){ return f.type==='rows'?rowsH(f,s.opt):fld(f,f.k,s.opt); }).join('')+'</div>'+(s.live?'<div class="f-live" data-live="'+si+'">'+s.live(v,H)+'</div>':'')+'</section>'; }).join('')+
       '<div class="c-foot"><span class="c-left" data-left>'+(tried?status():'Ответы сохраняются сами')+'</span><button class="c-reset" type="button" data-reset>Очистить</button><button class="k-btn" type="button" data-fgo>Проверить и собрать</button></div>';
     o.ov.scrollTop=y; prog();
   }
@@ -1234,7 +1377,7 @@ function form(id,ctx){
     setp(p,t.value); save(); prog(); liveUpd();
     if(t.parentNode.classList.contains('f-col')){ [].forEach.call(t.parentNode.querySelectorAll('input'),function(x){ if(x===t) return; if(x.type==='color'){ var hx=hexOf(t.value); if(hx) x.value=hx.toLowerCase(); } else x.value=t.value.toUpperCase(); }); }
     var ff=t.closest('.f-f'); if(ff&&ff.classList.contains('f-err')&&ff.getAttribute('data-f')===p){ ff.classList.remove('f-err'); var m=ff.querySelector(':scope>.f-msg'); if(m) m.remove(); } });
-  box.addEventListener('change',function(e){ var t=e.target; if(t.getAttribute('data-p')&&t.type==='text'&&t.list){ GF_OK[fam(t.value)]=1; liveUpd(); return; } var p=t.getAttribute('data-m'); if(!p) return;
+  box.addEventListener('change',function(e){ var t=e.target; if(t.tagName==='SELECT'&&t.getAttribute('data-p')){ setp(t.getAttribute('data-p'),t.value); save(); prog(); liveUpd(); var ff=t.closest('.f-f'); if(ff){ ff.classList.remove('f-err'); var m=ff.querySelector(':scope>.f-msg'); if(m) m.remove(); } return; } if(t.getAttribute('data-p')&&t.type==='text'&&t.list){ GF_OK[fam(t.value)]=1; liveUpd(); return; } var p=t.getAttribute('data-m'); if(!p) return;
     var a=(v[p]||[]).slice(), i=a.indexOf(t.value); if(t.checked&&i<0) a.push(t.value); if(!t.checked&&i>-1) a.splice(i,1); v[p]=a; save(); prog(); liveUpd(); });
   box.addEventListener('click',function(e){
     var b=e.target.closest('button'); if(!b||!box.contains(b)) return;
